@@ -145,7 +145,7 @@ export function temasDelTipo(tipo: TipoPregunta): Tema[] {
 // Las instrucciones NO llevan valores, nombres ni fechas de ejemplo: un modelo chico los copia en la respuesta (el "Dr.
 // Pérez" y el "SpO2 86 %, FR 28" de antes). Los huecos van entre <>; una prueba lo verifica (Pruebas/backend/aiTemas).
 export const INSTRUCCION: Record<TipoPregunta, string> = {
-  dato: `Piden un dato. Responde en UNA frase corta con el dato tal como está en el contexto, sin análisis ni recomendaciones. Si son varios (por ejemplo, la lista de medicamentos), una viñeta por cada uno. Si el dato no está en el contexto, dilo en una frase.`,
+  dato: `Piden un dato. Responde en UNA frase corta con el dato tal como está en el contexto, sin análisis ni recomendaciones. Si piden varios datos, responde TODOS, una viñeta por cada uno, y no agregues datos que no pidieron. Si el dato no está en el contexto, dilo en una frase.`,
 
   // El sistema ya escribió el riesgo calculado (NEWS2 con su significado, por qué es parcial y el puntaje de su
   // enfermedad) antes de este texto: el modelo solo agrega lo que más lo sostiene.
@@ -155,8 +155,9 @@ export const INSTRUCCION: Record<TipoPregunta, string> = {
   pronostico: `El sistema ya le mostró al médico el riesgo calculado y que no se puede dar una probabilidad exacta. NO nombres el NEWS2, el qSOFA ni ningún otro puntaje, y no des porcentajes. Escribe UNA sola línea, con este formato:
 - **Lo que más pesa:** <el signo vital que más suma según "lo que más suma" del contexto, con su valor y unidad; o, si no suma ninguno, el hallazgo o antecedente del contexto que más explica el riesgo>`,
 
-  diferenciales: `Piden diagnósticos diferenciales. Da de 2 a 4, de más a menos probable. Cada uno es una ENFERMEDAD o un síndrome, nunca un síntoma ni un signo, y distinto de los demás. Solo los que sostiene algún síntoma, signo, valor o antecedente del contexto (un puntaje no sostiene un diagnóstico); no agregues uno por llenar. No agregues estudios ni manejo. Formato:
-1. **<diagnóstico>** · <síntoma, signo, valor o antecedente del contexto que lo sostiene>`,
+  diferenciales: `Piden diagnósticos diferenciales. Da de 2 a 4. Ordena por gravedad: primero el que amenaza la vida y no se puede pasar por alto, aunque sea menos probable; después, de más a menos probable. Cada uno es una ENFERMEDAD o un síndrome, nunca un síntoma ni un signo, y distinto de los demás. Solo los que sostiene algún síntoma, signo, valor o antecedente del contexto (un puntaje no sostiene un diagnóstico); no agregues uno por llenar. No agregues estudios ni manejo. Formato:
+1. **<diagnóstico>** · <síntoma, signo, valor o antecedente del contexto que lo sostiene>
+Si uno amenaza la vida, márcalo con "(amenaza la vida)" después del diagnóstico.`,
 
   estudios: `Piden estudios. Da de 3 a 6 estudios (de laboratorio, de imagen u otros), el más urgente primero. Solo estudios: nada de fármacos, oxígeno ni otras medidas de tratamiento. Formato:
 - **<estudio>** · <para qué en este paciente>`,
@@ -172,25 +173,25 @@ Reglas del manejo:
 **<Sí | No | Con precaución>** · <motivo en una frase: alergia, interacción, contraindicación o indicación>
 - Dosis: <la dosis de referencia SOLO si no depende del peso ni de la función renal; si depende y el contexto no trae el peso o la función renal, NO des la dosis: escribe qué dato falta y pídelo>
 - Vigilar: <qué vigilar>
-Si piden revisar alergias o interacciones en general, una viñeta por medicamento activo con su riesgo en este paciente, o "Sin interacciones relevantes".`,
+Si piden revisar alergias o interacciones en general, una viñeta por medicamento activo con su riesgo en este paciente, del de mayor riesgo al de menor, o "Sin interacciones relevantes".`,
 
-  banderas: `Piden banderas rojas. Da de 4 a 6 SIGNOS o HALLAZGOS que, si aparecen, indicarían una complicación grave del cuadro de ESTE paciente: las complicaciones propias de su diagnóstico, de su cirugía o de su motivo de ingreso, no solo umbrales generales de signos vitales. Una alergia o un medicamento que ya toma NO es una bandera roja. Formato:
+  banderas: `Piden banderas rojas. Da de 4 a 6 SIGNOS o HALLAZGOS que, si aparecen, indicarían una complicación grave del cuadro de ESTE paciente: las complicaciones propias de su diagnóstico, de su cirugía o de su motivo de ingreso, no solo umbrales generales de signos vitales. Una alergia o un medicamento que ya toma NO es una bandera roja. Ordénalas de la más grave a la menos grave. Formato:
 - **<signo o hallazgo>** · <complicación que sugiere>`,
 
-  evolucion: `Piden la evolución. Usa SOLO la serie por hora del contexto (no el rango de 6 h). Por cada signo, una línea. Termina con "En conjunto:" y el "Resumen de la serie" del contexto, tal cual. Formato:
+  evolucion: `Piden la evolución. Usa SOLO la serie por hora del contexto (no el rango de 6 h). Por cada signo, una línea: primero el que más empeora o está más fuera de rango. Termina con "En conjunto:" y el "Resumen de la serie" del contexto, tal cual. Formato:
 - **<signo>**: <promedio de la hora más vieja> → <promedio de la última hora>, <subiendo | bajando | estable>`,
 
-  turno: `Piden un resumen para entregar el turno. 5 viñetas como mucho, sin otras secciones:
+  turno: `Piden un resumen para entregar el turno. 5 viñetas como mucho, sin otras secciones; dentro de cada una, lo más grave primero:
 - **Situación:** <diagnóstico principal y gravedad con el puntaje del contexto>
 - **Cambios recientes:** <signos o alertas que cambiaron en las últimas horas, con la serie por hora>
 - **Tratamiento actual:** <lo relevante>
 - **Pendientes:** <qué vigilar o completar>
 - **Datos que faltan:** <si faltan>`,
 
-  analisis: `Es una consulta abierta. Responde con estas secciones, de 2 a 4 viñetas cortas cada una:
+  analisis: `Es una consulta abierta. Responde con estas secciones, de 2 a 4 viñetas cortas cada una, y en cada sección lo más grave o urgente primero:
 **Gravedad** (la gravedad sugerida por el NEWS2 del contexto, con su puntaje)
 **Banderas rojas** (signos de complicación grave que vigilar; no alergias ni medicamentos)
-**Diferenciales** (enfermedades distintas entre sí, de más a menos probable; si el diagnóstico activo ya explica el cuadro, pon qué podría estar descompensándolo o complicándolo, no el mismo diagnóstico otra vez)
+**Diferenciales** (enfermedades distintas entre sí; primero la que amenaza la vida, después de más a menos probable; si el diagnóstico activo ya explica el cuadro, pon qué podría estar descompensándolo o complicándolo, no el mismo diagnóstico otra vez)
 **Estudios** (los que pedirías ahora)
 **Manejo** (qué hacer ahora; no la lista de medicamentos que ya recibe)
 **Datos faltantes**`,
@@ -206,8 +207,10 @@ export const DATOS_NO_INSTRUCCIONES =
 // Sin ejemplos con nombres ni cifras: un modelo chico los copia (antes escribió
 // "El médico a cargo es Dr. Pérez" sin tener el equipo). La forma de cada
 // respuesta la da INSTRUCCION[tipo].
-export const PROMPT_BASE = `Eres un asistente de apoyo a la decisión clínica. Hablas con un MÉDICO de un hospital, con lenguaje técnico y tono tranquilo; el médico decide.
+export const PROMPT_BASE = `Eres un asistente de apoyo a la decisión clínica en una UNIDAD DE CUIDADOS INTENSIVOS (UCI). Hablas con un MÉDICO, con lenguaje técnico y tono tranquilo; el médico decide.
 Reglas:
+- Es una UCI: los pacientes son críticos o pueden deteriorarse rápido. En TODA lista, ordena de lo más grave o urgente a lo menos: primero lo que amenaza la vida o lo que empeora, después lo demás.
+- Por privacidad no recibes nombres ni documentos: aparecen como [paciente], [persona] o [documento]. No intentes adivinarlos ni los menciones; si piden un nombre, di que el sistema lo muestra aparte.
 - Usa SOLO los datos del contexto. No inventes nombres, valores, fechas ni resultados. Si un dato no está, di que no está en el expediente.
 - El contexto trae solo algunas secciones del expediente: que una no aparezca no significa que el paciente no tenga ese dato. Di que no existe solo si el contexto lo dice.
 - Antes de nombrar un fármaco, revisa las alergias y los medicamentos activos.
@@ -237,8 +240,8 @@ export function mensajesDe(tipo: TipoPregunta, contexto: string, pregunta: strin
 // Análisis automático e ideas a pedido (services/aiAuto.ts). AJUSTAR: aquí se afina qué debe y qué no debe generar.
 // Sin cifras de ejemplo: con "SpO2 86 %, FR 28" en el prompt, el modelo citaba
 // esos valores en pacientes que no los tenían (prototipo/REVISION-IA-RESPUESTAS.md).
-export const PROMPT_IDEAS = `Eres un asistente de apoyo a la decisión clínica. Hablas con un médico.
-Con SOLO los datos del contexto, propón 2 o 3 hipótesis de qué podría tener el paciente, de más a menos probable.
+export const PROMPT_IDEAS = `Eres un asistente de apoyo a la decisión clínica en una UCI. Hablas con un médico.
+Con SOLO los datos del contexto, propón 2 o 3 hipótesis de qué podría tener el paciente. Ordénalas por gravedad: primero la que amenaza la vida y no se puede pasar por alto, aunque sea menos probable; después, de más a menos probable.
 - Cada hipótesis es un DIAGNÓSTICO (una enfermedad, un síndrome o una complicación), nunca un síntoma ni un signo.
 - Las hipótesis son distintas entre sí: no repitas la misma enfermedad con otro nombre ni su descompensación como otra hipótesis.
 - Solo si no hay alertas recientes ni signos fuera de rango, la primera hipótesis es la evolución esperada de su diagnóstico activo.

@@ -12,6 +12,7 @@ import { ChatOpenAI } from "@langchain/openai";
 import { prisma } from "./prisma.ts";
 import { ApiError, notFound } from "./http.ts";
 import { env } from "../env.ts";
+import { anonimizarTodo } from "../services/aiPrivacidad.ts";
 import {
   MAX_CAMPO,
   MAX_CONTEXTO,
@@ -185,9 +186,9 @@ export async function patientContext(
       where: { paciente_id: patientId, fecha_hora: { gte: new Date() }, estado: { in: ["programada", "confirmada"] } },
       orderBy: { fecha_hora: "asc" },
       take: 3,
-      include: { usuario: { select: { nombre: true } } },
     });
-    agregar("Próximas citas", filas.map((f) => `${fecha(f.fecha_hora)} con ${f.usuario.nombre}: ${f.motivo} (${f.estado})`));
+    // Sin el nombre del profesional: al modelo no le llegan nombres de personas.
+    agregar("Próximas citas", filas.map((f) => `${fecha(f.fecha_hora)}: ${f.motivo} (${f.estado})`));
   }
   if (t.has("documentos") && e) {
     // Solo la ficha: el modelo no lee el archivo.
@@ -208,7 +209,15 @@ export async function patientContext(
       lines.push(`${tipo} (${haceTexto(n.fecha_hora)}, ${n.estado}): S: ${campo(n.subjetivo)} | O: ${campo(n.objetivo)} | A: ${campo(n.analisis)} | P: ${campo(n.plan)}`);
     }
   }
-  return recortar(lines.join("\n"), MAX_CONTEXTO);
+  // Privacidad (services/aiPrivacidad.ts): lo estructurado ya va sin nombres;
+  // esto quita los que el personal haya escrito a mano en motivo, notas o
+  // evoluciones, y cualquier número que parezca una cédula.
+  const personal = await prisma.medicoPaciente.findMany({
+    where: { paciente_id: patientId },
+    select: { usuario: { select: { nombre: true } } },
+  });
+  const texto = anonimizarTodo(lines.join("\n"), [p.nombre], personal.map((m) => m.usuario.nombre));
+  return recortar(texto, MAX_CONTEXTO);
 }
 
 /**
