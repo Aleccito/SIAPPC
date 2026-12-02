@@ -21,6 +21,8 @@ import { DISCLAIMER, llmNoDisponible, modelo, patientContext, prioridad, riesgoC
 import { generarAnalisisIA, leerAnalisisIA } from "../services/aiAuto.ts";
 import { PARAMETROS, detectarTemas, detectarTipo, mensajesDe, temasDelTipo, type Tema, type TipoPregunta } from "../services/aiTemas.ts";
 import { estadoPaciente, haceTexto } from "../services/aiParse.ts";
+import { detectarDatosFijos, lineasDatosFijos, type DatoFijo } from "../services/aiDatosFijos.ts";
+import { anonimizarTodo } from "../services/aiPrivacidad.ts";
 import { env } from "../env.ts";
 
 const salidaTexto = new StringOutputParser();
@@ -52,6 +54,9 @@ async function datosAdministrativos(patientId: number, hospitalId: number, temas
     select: {
       nombre: true,
       estado: true,
+      fecha_nacimiento: true,
+      sexo: true,
+      tipo_sangre: true,
       medicos: {
         where: { activo: true },
         orderBy: { fecha_asignacion: "desc" },
@@ -68,16 +73,17 @@ async function datosAdministrativos(patientId: number, hospitalId: number, temas
   if (!p) throw notFound("Paciente no encontrado");
 
   // En `medico_paciente` también hay enfermería: no cuenta como médico a cargo.
+  // Al modelo solo le llega cuántos hay y su rol, nunca el nombre: los nombres
+  // los muestra el backend (services/aiDatosFijos.ts).
   const listar = (filas: typeof p.medicos) =>
-    filas.map(({ usuario, motivo }) =>
-      `${usuario.nombre} (${[usuario.rol.etiqueta, motivo].filter(Boolean).join(", ")})`).join("; ");
+    filas.map(({ usuario }) => usuario.rol.etiqueta).join(", ");
   const medicos = listar(p.medicos.filter((m) => m.usuario.rol.nombre === "medico"));
   const otros = listar(p.medicos.filter((m) => m.usuario.rol.nombre !== "medico"));
   const ingreso = p.ingresos[0];
   const texto = [
-    `Paciente: ${p.nombre} (${estadoPaciente(p.estado)})`,
+    `Estado del paciente: ${estadoPaciente(p.estado)}`,
     ...(temas.has("equipo") ? [
-      `Médico a cargo: ${medicos || "este paciente todavía no tiene un médico asignado"}`,
+      `Médico a cargo: ${medicos ? "tiene médico asignado" : "este paciente todavía no tiene un médico asignado"}`,
       `Otro personal a cargo: ${otros || "todavía no hay nadie más asignado"}`,
     ] : []),
     ...(temas.has("ubicacion") ? [
@@ -85,12 +91,36 @@ async function datosAdministrativos(patientId: number, hospitalId: number, temas
       `Ingreso activo: ${ingreso ? `desde ${haceTexto(ingreso.fecha_ingreso)}` : "no tiene un ingreso activo"}`,
     ] : []),
   ].join("\n");
-  return { nombre: p.nombre, texto };
+  const ficha = {
+    nombre: p.nombre,
+    nacimiento: p.fecha_nacimiento,
+    sexo: p.sexo,
+    tipoSangre: p.tipo_sangre,
+    medicos: p.medicos.filter((m) => m.usuario.rol.nombre === "medico").map((m) => m.usuario.nombre),
+    cama: ingreso?.cama ? `${ingreso.cama.codigo} (${ingreso.cama.unidad.nombre})` : null,
+  };
+  // Nombres que no deben llegar al modelo aunque estén escritos en la pregunta.
+  const personas = p.medicos.map((m) => m.usuario.nombre);
+  return { nombre: p.nombre, personas, texto, ficha };
 }
+
+const NOMBRE_DATO: Record<DatoFijo, string> = {
+  nombre: "el nombre",
+  edad: "la edad",
+  sexo: "el sexo",
+  sangre: "el tipo de sangre",
+  medico: "el médico a cargo",
+  cama: "la cama",
+};
 
 /** Valida el cuerpo y arma el tipo, el contexto y los mensajes. Lanza 400/404 antes de tocar el LLM. */
 async function prepararConsulta(body: unknown, hospitalId: number) {
   const input = parseOr400(bodySchema, body);
+  // Nombre, edad, sexo, sangre, médico y cama los escribe el backend con el
+  // valor de la base (services/aiDatosFijos.ts). Si la pregunta solo pedía eso,
+  // el modelo no se consulta.
+  const fijos = detectarDatosFijos(input.question ?? "");
+  const soloFicha = fijos.datos.length > 0 && fijos.resto === "" && !input.symptoms;
   const tipo = detectarTipo(input.question ?? input.symptoms ?? "", Boolean(input.symptoms));
   // Las secciones que la pregunta nombra, más las que su tipo necesita.
   const temas = detectarTemas(input.question ?? "");
@@ -104,13 +134,20 @@ async function prepararConsulta(body: unknown, hospitalId: number) {
     input.symptoms && `Síntomas/hallazgos: ${input.symptoms}`,
     input.question,
   ].filter(Boolean).join("\n");
-  const question = `Del paciente ${admin.nombre}: ${consulta}`;
+  // Lo ya respondido no se le pide al modelo: sin esta línea lo repetía o, peor,
+  // contestaba solo eso y se saltaba lo demás.
+  const yaRespondido = fijos.datos.length
+    ? `\n(El sistema ya respondió ${fijos.datos.map((d) => NOMBRE_DATO[d]).join(", ")}: no lo repitas y responde solo lo demás.)`
+    : "";
+  // Sin nombre: "[paciente]" si el médico lo escribió en la pregunta.
+  const question = anonimizarTodo(`Sobre el paciente: ${consulta}${yaRespondido}`, [admin.nombre], admin.personas);
   // Gravedad y pronóstico: el riesgo lo escribe el backend con los puntajes reales y el modelo solo agrega lo que más
   // pesa (prototipo/REVISION-DETALLES.md, A5). Sale primero, así el médico lo lee en el acto.
-  const riesgo = tipo === "gravedad" || tipo === "pronostico"
+  const riesgo = !soloFicha && (tipo === "gravedad" || tipo === "pronostico")
     ? `${(await riesgoCalculado(input.patientId, hospitalId, tipo === "pronostico")).join("\n")}\n`
     : "";
-  return { input, tipo, riesgo, mensajes: mensajesDe(tipo, context, question) };
+  const ficha = fijos.datos.length ? `${lineasDatosFijos(fijos.datos, admin.ficha).join("\n")}\n\n` : "";
+  return { input, tipo, soloFicha, encabezado: ficha + riesgo, mensajes: mensajesDe(tipo, context, question) };
 }
 
 export default async function aiRoutes(app: FastifyInstance) {
@@ -126,13 +163,17 @@ export default async function aiRoutes(app: FastifyInstance) {
     "/ai/assist",
     { preHandler: medico, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (req) => {
-      const { input, tipo, riesgo, mensajes } = await prepararConsulta(req.body, req.hospitalId);
+      const { input, tipo, soloFicha, encabezado, mensajes } = await prepararConsulta(req.body, req.hospitalId);
+      if (soloFicha) {
+        req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo: "ficha" }, "ai_assist");
+        return { model: env.llm.model, tipo: "dato", answer: encabezado.trimEnd(), disclaimer: DISCLAIMER };
+      }
 
       let answer: string;
       // La consulta del médico va primero: el análisis automático espera o se corta.
       const terminar = prioridad.empieza();
       try {
-        answer = riesgo + (await cadena(tipo).invoke(mensajes));
+        answer = encabezado + (await cadena(tipo).invoke(mensajes));
       } catch (err: unknown) {
         // Sin contenido clínico en el log: solo el tipo de error.
         req.log.error({ reason: err instanceof Error ? err.name : "desconocido" }, "ai_assist: LLM no disponible");
@@ -168,7 +209,7 @@ export default async function aiRoutes(app: FastifyInstance) {
     "/ai/assist/stream",
     { preHandler: medico, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (req, reply) => {
-      const { input, tipo, riesgo, mensajes } = await prepararConsulta(req.body, req.hospitalId);
+      const { input, tipo, soloFicha, encabezado, mensajes } = await prepararConsulta(req.body, req.hospitalId);
 
       // Si el médico cierra la pestaña se corta también la generación: el LLM
       // es de un solo hilo y no debe seguir ocupado para nadie.
@@ -183,7 +224,13 @@ export default async function aiRoutes(app: FastifyInstance) {
         "X-Accel-Buffering": "no",
       });
       reply.raw.write(marco("inicio", { model: env.llm.model, tipo, disclaimer: DISCLAIMER }));
-      if (riesgo) reply.raw.write(marco("trozo", { text: riesgo }));
+      if (encabezado) reply.raw.write(marco("trozo", { text: encabezado }));
+      if (soloFicha) {
+        reply.raw.write(marco("fin", {}));
+        reply.raw.end();
+        req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo: "ficha" }, "ai_assist_stream");
+        return reply;
+      }
 
       const terminar = prioridad.empieza();
       try {
