@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { getSoapNote } from '../api/soapNoteApi'
+import { soapTexto } from '../soapTexto'
 import type { SoapNote } from '../types'
 import { useAuth } from '../../auth/useAuth'
 import { useLanguage } from '../../../shared/i18n/useLanguage'
@@ -29,14 +30,6 @@ type Props = {
   onEdit?: (note: SoapNote) => void
   onAddendum?: (note: SoapNote) => void
 }
-
-// Las cuatro secciones en el orden en que se leen, con el color de su viñeta.
-const SECTIONS = [
-  ['subjective', 'soapDetalle.subjetivo', '#2563eb'],
-  ['objective', 'soapDetalle.objetivo', '#f59e0b'],
-  ['assessment', 'soapDetalle.analisis', '#ef4444'],
-  ['plan', 'soapDetalle.plan', '#16a34a'],
-] as const
 
 function Meta({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
@@ -127,25 +120,15 @@ export function SoapNoteDialog({ open, note, noteId, onClose, onEdit, onAddendum
               {t('soapDetalle.progreso')}
             </Typography>
 
-            {SECTIONS.map(([key, label, color]) => (
-              <Box key={key}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 0.5 }}>
-                  <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: color }} />
-                  <Typography variant="body2" sx={{ fontWeight: 700, color }}>
-                    {t(label)}
-                  </Typography>
-                </Stack>
-                <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, px: 2, py: 1.5 }}>
-                  <Typography
-                    variant="body2"
-                    color={data[key] ? 'text.primary' : 'text.secondary'}
-                    sx={{ whiteSpace: 'pre-wrap' }}
-                  >
-                    {data[key] || t('soapDetalle.sinTexto')}
-                  </Typography>
-                </Box>
-              </Box>
-            ))}
+            <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, px: 2, py: 1.5 }}>
+              <Typography
+                variant="body2"
+                color={soapTexto(data) ? 'text.primary' : 'text.secondary'}
+                sx={{ whiteSpace: 'pre-wrap' }}
+              >
+                {soapTexto(data) || t('soapDetalle.sinTexto')}
+              </Typography>
+            </Box>
 
             {firmada && data.signedByName && data.signedAt && (
               <>
