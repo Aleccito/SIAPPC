@@ -121,7 +121,7 @@ export function RolesPage() {
           value={selectedId ?? ''}
           onChange={(event) => setSelectedId(event.target.value)}
           disabled={!roles.data?.length}
-          sx={{ minWidth: 280 }}
+          sx={{ minWidth: { xs: 0, sm: 280 }, width: { xs: '100%', sm: 'auto' } }}
         >
           {roles.data?.map((role) => (
             <MenuItem key={role.id} value={role.id}>

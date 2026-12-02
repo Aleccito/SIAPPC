@@ -8,6 +8,7 @@ import {
   Stack,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TableRow,
@@ -132,43 +133,45 @@ export function DeviceConnectivityWidget() {
         />
       </Box>
 
-      <Table aria-label={t('dash.widget.deviceConnectivity')} size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('dash.col.device')}</TableCell>
-            <TableCell>{t('dash.col.state')}</TableCell>
-            <TableCell align="right">{t('dash.col.sensors')}</TableCell>
-            <TableCell>{t('dash.col.lastReading')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.slice(0, 10).map((device) => (
-            <TableRow key={device.code} hover>
-              <TableCell>
-                <Button size="small" component={RouterLink} to={`/monitoring/${device.code}`}>
-                  {device.code}
-                </Button>
-              </TableCell>
-              <TableCell>
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  color={deviceStateColor[device.state]}
-                  label={t(deviceStateKey[device.state])}
-                />
-              </TableCell>
-              <TableCell align="right">
-                {device.activeSensors}/{device.sensors}
-              </TableCell>
-              <TableCell sx={{ color: isStale(device.lastReadingAt) ? 'warning.main' : 'text.secondary' }}>
-                {device.lastReadingAt
-                  ? new Date(device.lastReadingAt).toLocaleString(locale)
-                  : t('dash.devices.never')}
-              </TableCell>
+      <TableContainer>
+        <Table aria-label={t('dash.widget.deviceConnectivity')} size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('dash.col.device')}</TableCell>
+              <TableCell>{t('dash.col.state')}</TableCell>
+              <TableCell align="right">{t('dash.col.sensors')}</TableCell>
+              <TableCell>{t('dash.col.lastReading')}</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {rows.slice(0, 10).map((device) => (
+              <TableRow key={device.code} hover>
+                <TableCell>
+                  <Button size="small" component={RouterLink} to={`/monitoring/${device.code}`}>
+                    {device.code}
+                  </Button>
+                </TableCell>
+                <TableCell>
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    color={deviceStateColor[device.state]}
+                    label={t(deviceStateKey[device.state])}
+                  />
+                </TableCell>
+                <TableCell align="right">
+                  {device.activeSensors}/{device.sensors}
+                </TableCell>
+                <TableCell sx={{ color: isStale(device.lastReadingAt) ? 'warning.main' : 'text.secondary' }}>
+                  {device.lastReadingAt
+                    ? new Date(device.lastReadingAt).toLocaleString(locale)
+                    : t('dash.devices.never')}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Stack>
   )
 }
