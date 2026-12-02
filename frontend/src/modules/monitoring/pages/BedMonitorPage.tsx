@@ -30,6 +30,7 @@ import { usePageHeader } from '../../../app/pageHeader'
 import { useLanguage } from '../../../shared/i18n/useLanguage'
 import { useQueryParam } from '../../../shared/useQueryParam'
 import type { StringKey } from '../../../shared/i18n/dictionary'
+import { soapTexto } from '../../clinical/soapTexto'
 
 const TABS: { value: string; label: StringKey }[] = [
   { value: 'summary', label: 'bed.tab.summary' },
@@ -38,14 +39,6 @@ const TABS: { value: string; label: StringKey }[] = [
   { value: 'monitoring', label: 'bed.tab.monitoring' },
   { value: 'documents', label: 'bed.tab.documents' },
 ]
-
-// Las cuatro secciones de una nota, en el orden que les da nombre.
-const SOAP_SECTIONS = [
-  ['subjective', 'soap.subjective'],
-  ['objective', 'soap.objective'],
-  ['assessment', 'soap.assessment'],
-  ['plan', 'soap.plan'],
-] as const
 
 const STATUS_COLOR ={ critico: 'error', observacion: 'warning', estable: 'success' } as const
 
@@ -326,18 +319,9 @@ export function BedMonitorPage() {
 
                 <Divider sx={{ mb: 1.5 }} />
 
-                <Stack spacing={1}>
-                  {SOAP_SECTIONS.map(([key, label]) =>
-                    nota[key] ? (
-                      <Box key={key}>
-                        <Typography variant="subtitle2">{t(label)}</Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {nota[key]}
-                        </Typography>
-                      </Box>
-                    ) : null,
-                  )}
-                </Stack>
+                <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                  {soapTexto(nota)}
+                </Typography>
 
                 {nota.signedAt && (
                   <Typography
@@ -411,39 +395,9 @@ export function BedMonitorPage() {
                     {note.data.author}
                   </Typography>
                   <Divider sx={{ mb: 1.5 }} />
-                  <Stack spacing={1.5}>
-                    {(
-                      [
-                        ['S', 'bed.soap.subjective', note.data.subjective],
-                        ['O', 'bed.soap.objective', note.data.objective],
-                        ['A', 'bed.soap.assessment', note.data.assessment],
-                        ['P', 'bed.soap.plan', note.data.plan],
-                      ] as [string, StringKey, string][]
-                    ).map(([letter, label, text]) => (
-                      <Box key={letter}>
-                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                          <Box
-                            sx={{
-                              width: 20,
-                              height: 20,
-                              borderRadius: 1,
-                              display: 'grid',
-                              placeItems: 'center',
-                              bgcolor: 'action.hover',
-                              fontSize: 12,
-                              fontWeight: 700,
-                            }}
-                          >
-                            {letter}
-                          </Box>
-                          <Typography variant="subtitle2">{t(label)}</Typography>
-                        </Stack>
-                        <Typography variant="body2" color="text.secondary" sx={{ pl: 3.5 }}>
-                          {text}
-                        </Typography>
-                      </Box>
-                    ))}
-                  </Stack>
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                    {soapTexto(note.data)}
+                  </Typography>
                 </Paper>
               )}
             </Stack>

@@ -44,19 +44,10 @@ import { useAuth } from '../../auth/useAuth'
 import { usePageHeader } from '../../../app/pageHeader'
 import { useLanguage } from '../../../shared/i18n/useLanguage'
 import type { StringKey } from '../../../shared/i18n/dictionary'
+import { soapTexto } from '../soapTexto'
 
-// Las cuatro secciones, en el orden que les da nombre.
-const SECTIONS = [
-  ['subjective', 'soap.subjective'],
-  ['objective', 'soap.objective'],
-  ['assessment', 'soap.assessment'],
-  ['plan', 'soap.plan'],
-] as const
-
-type SectionKey = (typeof SECTIONS)[number][0]
-type Draft = Record<SectionKey, string>
-
-const EMPTY_DRAFT: Draft = { subjective: '', objective: '', assessment: '', plan: '' }
+// La nota es un solo texto corrido. Se guarda en `subjective`: ver soapTexto.ts.
+const EMPTY_DRAFT = ''
 
 export function ExpedientePage() {
   const { t, locale } = useLanguage()
@@ -72,7 +63,7 @@ export function ExpedientePage() {
   const setPatientId = (id: string) =>
     setSearchParams(id === '' ? {} : { patientId: id }, { replace: true })
   const [tab, setTab] = useState<'soap' | 'history' | 'monitoring'>('soap')
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT)
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
   // No nulo = lo que se está escribiendo es un addendum de esa nota firmada.
   const [addendumOf, setAddendumOf] = useState<string | null>(null)
   const [notes, setNotes] = useState('')
@@ -130,9 +121,7 @@ export function ExpedientePage() {
 
   const saveNote = useMutation({
     mutationFn: ({ sign }: { sign: boolean }) => {
-      const sections = Object.fromEntries(
-        SECTIONS.map(([key]) => [key, draft[key]]).filter(([, value]) => String(value).trim()),
-      )
+      const sections = { subjective: draft.trim() }
       return addendumOf
         ? addSoapAddendum(addendumOf, sections)
         : createSoapNote({ patientId: Number(patientId), ...sections, sign })
@@ -157,7 +146,7 @@ export function ExpedientePage() {
     onError: (err: Error) => setError(err.message),
   })
 
-  const draftHasText = SECTIONS.some(([key]) => draft[key].trim().length > 0)
+  const draftHasText = draft.trim().length > 0
 
   return (
     <Stack spacing={3}>
@@ -238,18 +227,14 @@ export function ExpedientePage() {
                   {addendumOf ? t('soap.newAddendum') : t('soap.new')}
                 </Typography>
                 <Stack spacing={2}>
-                  {SECTIONS.map(([key, label]) => (
-                    <TextField
-                      key={key}
-                      multiline
-                      minRows={2}
-                      label={t(label)}
-                      value={draft[key]}
-                      onChange={(event) =>
-                        setDraft((current) => ({ ...current, [key]: event.target.value }))
-                      }
-                    />
-                  ))}
+                  <TextField
+                    multiline
+                    minRows={6}
+                    label={t('soap.text')}
+                    helperText={t('soap.textHint')}
+                    value={draft}
+                    onChange={(event) => setDraft(event.target.value)}
+                  />
                   <Stack direction="row" spacing={1}>
                     {/* Un addendum nace firmado —lo decide el backend—, así que
                         cuando se está corrigiendo una nota no se ofrece
@@ -302,18 +287,9 @@ export function ExpedientePage() {
 
                   <Divider sx={{ mb: 1.5 }} />
 
-                  <Stack spacing={1}>
-                    {SECTIONS.map(([key, label]) =>
-                      note[key] ? (
-                        <Box key={key}>
-                          <Typography variant="subtitle2">{t(label)}</Typography>
-                          <Typography variant="body2" color="text.secondary">
-                            {note[key]}
-                          </Typography>
-                        </Box>
-                      ) : null,
-                    )}
-                  </Stack>
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                    {soapTexto(note)}
+                  </Typography>
 
                   <Stack direction="row" spacing={1} sx={{ mt: 1.5, alignItems: 'center' }}>
                     {note.signedAt && (
