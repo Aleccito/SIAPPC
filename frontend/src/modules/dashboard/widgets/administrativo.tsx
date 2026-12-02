@@ -9,6 +9,7 @@ import {
   Stack,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TableRow,
@@ -238,33 +239,35 @@ export function RecentReportsWidget() {
 
   return (
     <Stack spacing={1}>
-      <Table aria-label={t('dash.widget.recentReports')} size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('reports.col.name')}</TableCell>
-            <TableCell>{t('reports.col.status')}</TableCell>
-            <TableCell>{t('reports.col.updated')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {(reports.data ?? []).slice(0, 6).map((report) => (
-            <TableRow key={report.id} hover>
-              <TableCell>{report.name}</TableCell>
-              <TableCell>
-                <Chip
-                  size="small"
-                  variant="outlined"
-                  color={reportStatusColor[report.status]}
-                  label={t(reportStatusKey[report.status])}
-                />
-              </TableCell>
-              <TableCell sx={{ color: 'text.secondary' }}>
-                {new Date(report.updatedAt).toLocaleString(locale)}
-              </TableCell>
+      <TableContainer>
+        <Table aria-label={t('dash.widget.recentReports')} size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('reports.col.name')}</TableCell>
+              <TableCell>{t('reports.col.status')}</TableCell>
+              <TableCell>{t('reports.col.updated')}</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {(reports.data ?? []).slice(0, 6).map((report) => (
+              <TableRow key={report.id} hover>
+                <TableCell>{report.name}</TableCell>
+                <TableCell>
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    color={reportStatusColor[report.status]}
+                    label={t(reportStatusKey[report.status])}
+                  />
+                </TableCell>
+                <TableCell sx={{ color: 'text.secondary' }}>
+                  {new Date(report.updatedAt).toLocaleString(locale)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
       <Button size="small" component={RouterLink} to="/reports" sx={{ alignSelf: 'flex-start' }}>
         {t('dash.reports.seeAll')}
       </Button>

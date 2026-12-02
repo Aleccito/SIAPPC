@@ -12,6 +12,7 @@ import {
   Stack,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TableRow,
@@ -111,35 +112,37 @@ export function ActivityDialog({ user, onClose }: Props) {
 
           <Paper>
             <LoadingBar loading={isPending} />
-            <Table aria-label={t('users.activity.title')} size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>{t('users.activity.col.when')}</TableCell>
-                  <TableCell>{t('users.activity.col.action')}</TableCell>
-                  <TableCell>{t('users.activity.col.module')}</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data?.length === 0 && (
+            <TableContainer>
+              <Table aria-label={t('users.activity.title')} size="small">
+                <TableHead>
                   <TableRow>
-                    <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
-                      <Typography variant="body2" color="text.secondary">
-                        {t('users.activity.empty')}
-                      </Typography>
-                    </TableCell>
+                    <TableCell>{t('users.activity.col.when')}</TableCell>
+                    <TableCell>{t('users.activity.col.action')}</TableCell>
+                    <TableCell>{t('users.activity.col.module')}</TableCell>
                   </TableRow>
-                )}
-                {data?.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>{new Date(entry.at).toLocaleString(locale)}</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>
-                      {t(`audit.${entry.action}` as StringKey)}
-                    </TableCell>
-                    <TableCell sx={{ color: 'text.secondary' }}>{entry.entity}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {data?.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={3} align="center" sx={{ py: 4 }}>
+                        <Typography variant="body2" color="text.secondary">
+                          {t('users.activity.empty')}
+                        </Typography>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {data?.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell>{new Date(entry.at).toLocaleString(locale)}</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>
+                        {t(`audit.${entry.action}` as StringKey)}
+                      </TableCell>
+                      <TableCell sx={{ color: 'text.secondary' }}>{entry.entity}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
           </Paper>
         </Stack>
       </DialogContent>

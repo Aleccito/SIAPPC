@@ -9,6 +9,7 @@ import {
   Stack,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TableRow,
@@ -42,52 +43,54 @@ export function NurseAssignmentsWidget() {
 
   return (
     <Stack spacing={1}>
-      <Table aria-label={t('dash.widget.nurseAssignments')} size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('dash.col.patient')}</TableCell>
-            <TableCell>{t('dash.col.bed')}</TableCell>
-            <TableCell>{t('dash.col.device')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {(data ?? []).map((patient) => (
-            <TableRow key={patient.id} hover>
-              <TableCell>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {patient.name}
-                </Typography>
-              </TableCell>
-              <TableCell>
-                {/* La cama sale del ingreso activo del paciente. Antes esta
-                    columna decía "pendiente" y a su lado había otra con el
-                    módulo de atención (KY-001…), que no era una ubicación:
-                    ahora está la cama de verdad y el módulo desapareció. */}
-                {patient.bed ? (
-                  <Typography variant="body2">
-                    {t('dash.bedAt', { unit: patient.unit ?? '', bed: patient.bed })}
-                  </Typography>
-                ) : (
-                  <Typography variant="caption" color="text.disabled">
-                    {t('dash.noBed')}
-                  </Typography>
-                )}
-              </TableCell>
-              <TableCell>
-                {patient.device ? (
-                  <Link component={RouterLink} to={`/monitoring/${patient.device}`}>
-                    {patient.device}
-                  </Link>
-                ) : (
-                  <Typography variant="caption" color="text.secondary">
-                    {t('dash.noDevice')}
-                  </Typography>
-                )}
-              </TableCell>
+      <TableContainer>
+        <Table aria-label={t('dash.widget.nurseAssignments')} size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('dash.col.patient')}</TableCell>
+              <TableCell>{t('dash.col.bed')}</TableCell>
+              <TableCell>{t('dash.col.device')}</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {(data ?? []).map((patient) => (
+              <TableRow key={patient.id} hover>
+                <TableCell>
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {patient.name}
+                  </Typography>
+                </TableCell>
+                <TableCell>
+                  {/* La cama sale del ingreso activo del paciente. Antes esta
+                      columna decía "pendiente" y a su lado había otra con el
+                      módulo de atención (KY-001…), que no era una ubicación:
+                      ahora está la cama de verdad y el módulo desapareció. */}
+                  {patient.bed ? (
+                    <Typography variant="body2">
+                      {t('dash.bedAt', { unit: patient.unit ?? '', bed: patient.bed })}
+                    </Typography>
+                  ) : (
+                    <Typography variant="caption" color="text.disabled">
+                      {t('dash.noBed')}
+                    </Typography>
+                  )}
+                </TableCell>
+                <TableCell>
+                  {patient.device ? (
+                    <Link component={RouterLink} to={`/monitoring/${patient.device}`}>
+                      {patient.device}
+                    </Link>
+                  ) : (
+                    <Typography variant="caption" color="text.secondary">
+                      {t('dash.noDevice')}
+                    </Typography>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </Stack>
   )
 }

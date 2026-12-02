@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Avatar,
+  Backdrop,
   Box,
   Collapse,
   IconButton,
@@ -13,7 +14,9 @@ import {
   Toolbar,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
+import type { Theme } from '@mui/material'
 import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -139,11 +142,25 @@ function AppLayoutInner() {
 
   // Se recuerda entre recargas, como el idioma: si alguien trabaja con la barra
   // plegada, no quiere volver a plegarla en cada visita.
-  const [collapsed, setCollapsed] = useState(
+  const [storedCollapsed, setCollapsed] = useState(
     () => localStorage.getItem(COLLAPSED_KEY) === 'true',
   )
 
+  // En teléfono y tablet vertical la barra abierta (240 px) dejaba el contenido
+  // en un tercio de la pantalla. Ahí se queda plegada y, al abrirla, flota
+  // encima del contenido como un menú temporal que se cierra al navegar.
+  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
+  // Se guarda la ruta en la que se abrió: al navegar deja de coincidir y el
+  // menú se cierra solo.
+  const [mobileOpenAt, setMobileOpenAt] = useState<string | null>(null)
+  const mobileOpen = isMobile && mobileOpenAt === pathname
+  const collapsed = isMobile ? !mobileOpen : storedCollapsed
+
   function toggleSidebar() {
+    if (isMobile) {
+      setMobileOpenAt(mobileOpen ? null : pathname)
+      return
+    }
     setCollapsed((value) => {
       localStorage.setItem(COLLAPSED_KEY, String(!value))
       return !value
@@ -248,13 +265,26 @@ function AppLayoutInner() {
           de esta caja y nada más lo toca.
           `position: sticky` + `height: 100dvh` conservan lo único que aportaba
           el Drawer: que la barra se quede fija mientras el contenido baja. */}
+      {mobileOpen && (
+        <>
+          {/* Guarda el hueco de la barra plegada para que el contenido no salte. */}
+          <Box sx={{ width: sidebar.collapsedWidth, flexShrink: 0 }} />
+          <Backdrop
+            open
+            onClick={() => setMobileOpenAt(null)}
+            sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
+          />
+        </>
+      )}
       <Box
         component="aside"
         style={{ width }}
         sx={{
           flexShrink: 0,
           alignSelf: 'flex-start',
-          position: 'sticky',
+          position: mobileOpen ? 'fixed' : 'sticky',
+          left: 0,
+          zIndex: mobileOpen ? (theme) => theme.zIndex.drawer : undefined,
           top: 0,
           height: '100dvh',
           display: 'flex',
@@ -469,7 +499,11 @@ function AppLayoutInner() {
             )}
           </Box>
 
-          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+          <Stack
+            direction="row"
+            spacing={0.5}
+            sx={{ alignItems: 'center', display: { xs: 'none', sm: 'flex' } }}
+          >
             <CalendarTodayOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
             <Typography variant="body2" color="text.secondary">
               {today}
@@ -487,10 +521,16 @@ function AppLayoutInner() {
           id="contenido"
           aria-label={t('layout.mainContent')}
           sx={{
-            p: 3,
+            p: { xs: 2, md: 3 },
             scrollMarginTop: 16,
-            pr: 'calc(24px + env(safe-area-inset-right))',
-            pb: 'calc(24px + env(safe-area-inset-bottom))',
+            pr: {
+              xs: 'calc(16px + env(safe-area-inset-right))',
+              md: 'calc(24px + env(safe-area-inset-right))',
+            },
+            pb: {
+              xs: 'calc(16px + env(safe-area-inset-bottom))',
+              md: 'calc(24px + env(safe-area-inset-bottom))',
+            },
           }}
         >
           <Outlet />

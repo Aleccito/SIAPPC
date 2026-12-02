@@ -10,6 +10,7 @@ import {
   Stack,
   Table,
   TableBody,
+  TableContainer,
   TableCell,
   TableHead,
   TableRow,
@@ -245,121 +246,123 @@ export function AssignedPatientsWidget() {
         ))}
       </Stack>
 
-      <Table aria-label={t('dash.widget.assignedPatients')} size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>{t('dash.col.patient')}</TableCell>
-            <TableCell>{t('dash.col.state')}</TableCell>
-            <TableCell>{t('dash.col.location')}</TableCell>
-            <TableCell>{t('dash.col.vitals')}</TableCell>
-            <TableCell>{t('dash.col.glasgowTriage')}</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {shown.map((patient) => {
-            const estado = clinicalState(patient.worstSeverity)
-            const triage = triageLevel(patient.worstSeverity)
-
-            return (
-              <TableRow key={patient.id} hover>
-                <TableCell>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {patient.name}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {patient.record
-                      ? t('dash.recordNumber', { number: patient.record })
-                      : t('dash.noRecord')}
-                  </Typography>
-                </TableCell>
-
-                <TableCell>
-                  <Chip
-                    size="small"
-                    variant="outlined"
-                    label={t(clinicalStateKey[estado])}
-                    color={clinicalStateColor[estado]}
-                  />
-                </TableCell>
-
-                <TableCell>
-                  {patient.bed ? (
-                    <Typography variant="body2">
-                      {t('dash.bedAt', { unit: patient.unit ?? '', bed: patient.bed })}
-                    </Typography>
-                  ) : (
-                    <Typography variant="caption" color="text.disabled">
-                      {t('dash.noBed')}
-                    </Typography>
-                  )}
-                  {/* El equipo enlaza al monitor de cama: es, hoy, la única
-                      pantalla de paciente en vivo que existe. */}
-                  {patient.device ? (
-                    <Link
-                      component={RouterLink}
-                      to={`/monitoring/${patient.device}`}
-                      variant="caption"
-                      sx={{ display: 'block', fontWeight: 600 }}
-                    >
-                      {patient.device}
-                    </Link>
-                  ) : (
-                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
-                      {t('dash.noDevice')}
-                    </Typography>
-                  )}
-                </TableCell>
-
-                <TableCell>
-                  <Stack direction="row" spacing={1.5}>
-                    <Vital
-                      label={t('dash.vital.hr')}
-                      value={patient.vitals.hr}
-                      unit=""
-                      tone={patient.vitals.hr !== null ? hrTone(patient.vitals.hr) : undefined}
-                    />
-                    <Vital
-                      label={t('dash.vital.spo2')}
-                      value={patient.vitals.spo2}
-                      unit="%"
-                      tone={patient.vitals.spo2 !== null ? spo2Tone(patient.vitals.spo2) : undefined}
-                    />
-                  </Stack>
-                  <Typography variant="caption" color="text.secondary">
-                    {patient.openAlerts > 0
-                      ? t('dash.openAlertsCount', { count: String(patient.openAlerts) })
-                      : t('dash.noAlerts')}
-                  </Typography>
-                </TableCell>
-
-                <TableCell>
-                  {patient.glasgow !== null ? (
+      <TableContainer>
+        <Table aria-label={t('dash.widget.assignedPatients')} size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>{t('dash.col.patient')}</TableCell>
+              <TableCell>{t('dash.col.state')}</TableCell>
+              <TableCell>{t('dash.col.location')}</TableCell>
+              <TableCell>{t('dash.col.vitals')}</TableCell>
+              <TableCell>{t('dash.col.glasgowTriage')}</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {shown.map((patient) => {
+              const estado = clinicalState(patient.worstSeverity)
+              const triage = triageLevel(patient.worstSeverity)
+  
+              return (
+                <TableRow key={patient.id} hover>
+                  <TableCell>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {t('dash.gcs', { value: String(patient.glasgow) })}
+                      {patient.name}
                     </Typography>
-                  ) : (
-                    <Link
-                      component={RouterLink}
-                      to={`/expediente/${patient.id}/exploracion-fisica`}
-                      variant="body2"
+                    <Typography variant="caption" color="text.secondary">
+                      {patient.record
+                        ? t('dash.recordNumber', { number: patient.record })
+                        : t('dash.noRecord')}
+                    </Typography>
+                  </TableCell>
+  
+                  <TableCell>
+                    <Chip
+                      size="small"
+                      variant="outlined"
+                      label={t(clinicalStateKey[estado])}
+                      color={clinicalStateColor[estado]}
+                    />
+                  </TableCell>
+  
+                  <TableCell>
+                    {patient.bed ? (
+                      <Typography variant="body2">
+                        {t('dash.bedAt', { unit: patient.unit ?? '', bed: patient.bed })}
+                      </Typography>
+                    ) : (
+                      <Typography variant="caption" color="text.disabled">
+                        {t('dash.noBed')}
+                      </Typography>
+                    )}
+                    {/* El equipo enlaza al monitor de cama: es, hoy, la única
+                        pantalla de paciente en vivo que existe. */}
+                    {patient.device ? (
+                      <Link
+                        component={RouterLink}
+                        to={`/monitoring/${patient.device}`}
+                        variant="caption"
+                        sx={{ display: 'block', fontWeight: 600 }}
+                      >
+                        {patient.device}
+                      </Link>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+                        {t('dash.noDevice')}
+                      </Typography>
+                    )}
+                  </TableCell>
+  
+                  <TableCell>
+                    <Stack direction="row" spacing={1.5}>
+                      <Vital
+                        label={t('dash.vital.hr')}
+                        value={patient.vitals.hr}
+                        unit=""
+                        tone={patient.vitals.hr !== null ? hrTone(patient.vitals.hr) : undefined}
+                      />
+                      <Vital
+                        label={t('dash.vital.spo2')}
+                        value={patient.vitals.spo2}
+                        unit="%"
+                        tone={patient.vitals.spo2 !== null ? spo2Tone(patient.vitals.spo2) : undefined}
+                      />
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary">
+                      {patient.openAlerts > 0
+                        ? t('dash.openAlertsCount', { count: String(patient.openAlerts) })
+                        : t('dash.noAlerts')}
+                    </Typography>
+                  </TableCell>
+  
+                  <TableCell>
+                    {patient.glasgow !== null ? (
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {t('dash.gcs', { value: String(patient.glasgow) })}
+                      </Typography>
+                    ) : (
+                      <Link
+                        component={RouterLink}
+                        to={`/expediente/${patient.id}/exploracion-fisica`}
+                        variant="body2"
+                      >
+                        {t('dash.gcs.pending')}
+                      </Link>
+                    )}
+                    {/* El triage NO es un dato guardado: se deriva de la peor
+                        alerta abierta (ver presentation.ts). */}
+                    <Typography
+                      variant="caption"
+                      sx={{ fontWeight: 700, color: `${clinicalStateColor[estado]}.main` }}
                     >
-                      {t('dash.gcs.pending')}
-                    </Link>
-                  )}
-                  {/* El triage NO es un dato guardado: se deriva de la peor
-                      alerta abierta (ver presentation.ts). */}
-                  <Typography
-                    variant="caption"
-                    sx={{ fontWeight: 700, color: `${clinicalStateColor[estado]}.main` }}
-                  >
-                    {t('dash.triage', { level: triage })}
-                  </Typography>
-                </TableCell>
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
+                      {t('dash.triage', { level: triage })}
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              )
+            })}
+          </TableBody>
+        </Table>
+      </TableContainer>
 
       {filtered.length === 0 && <WidgetEmpty message="dash.assignedPatients.noMatch" />}
 

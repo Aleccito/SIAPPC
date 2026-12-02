@@ -180,7 +180,7 @@ export function ExpedientePage() {
               setError(null)
               setDetalle(null)
             }}
-            sx={{ minWidth: 320 }}
+            sx={{ minWidth: { xs: 0, sm: 320 }, width: { xs: '100%', sm: 'auto' } }}
           >
             {(patients.data?.items ?? []).map((patient) => (
               <MenuItem key={patient.id} value={patient.id}>
