@@ -198,7 +198,7 @@ export function SensorsPage() {
 
       <TableContainer component={Paper}>
         <LoadingBar loading={alerts.isFetching} />
-        <Table aria-label={t('sensors.section.alerts')} size="small">
+        <Table aria-label={t('sensors.section.alerts')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('sensors.col.severity')}</TableCell>
@@ -262,7 +262,7 @@ export function SensorsPage() {
 
       <TableContainer component={Paper}>
         <LoadingBar loading={readings.isFetching} />
-        <Table aria-label={t('sensors.section.readings')} size="small">
+        <Table aria-label={t('sensors.section.readings')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('sensors.col.device')}</TableCell>

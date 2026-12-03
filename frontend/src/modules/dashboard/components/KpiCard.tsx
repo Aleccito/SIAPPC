@@ -37,7 +37,7 @@ export function KpiCard({
       sx={{
         border: 1,
         borderColor: 'divider',
-        borderRadius: 2,
+        borderRadius: 1,
         p: 1.75,
         minWidth: 0,
       }}

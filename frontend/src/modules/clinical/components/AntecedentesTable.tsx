@@ -36,7 +36,7 @@ export function AntecedentesTable({ rows }: { rows: Antecedente[] }) {
 
   return (
     <TableContainer>
-      <Table aria-label={t('antecedentes.title')} size="small">
+      <Table aria-label={t('antecedentes.title')} size="small" sx={{ minWidth: 640 }}>
         <TableHead>
           <TableRow>
             <TableCell>{t('antecedentes.col.condition')}</TableCell>

@@ -260,7 +260,7 @@ export function CentralMonitorPage() {
               // Se ajusta al ancho disponible en vez de fijar un número de
               // columnas por punto de ruptura: una central se mira lo mismo en
               // un monitor de pared que en el portátil del pase de visita.
-              gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
             }}
           >
             {visible.map((bed) => (

@@ -451,7 +451,50 @@ export function PatientsPage() {
             <WidgetError message="patients.error" />
           ) : (
             <Box sx={{ overflowX: 'auto' }}>
-              <Table aria-label={t('patients.list.title')} size="small">
+              {/* En teléfono cada renglón se vuelve una tarjeta: nombre arriba,
+                  acciones a la derecha y el resto debajo, en vez de una tabla
+                  de cinco columnas aplastada. Solo cambia el CSS: los datos y
+                  el menú son los mismos en los dos tamaños. */}
+              <Table
+                aria-label={t('patients.list.title')}
+                size="small"
+                sx={(theme) => ({
+                  [theme.breakpoints.down('sm')]: {
+                    '& thead': {
+                      position: 'absolute',
+                      width: 1,
+                      height: 1,
+                      overflow: 'hidden',
+                      clip: 'rect(0 0 0 0)',
+                    },
+                    '& tbody': { display: 'flex', flexDirection: 'column', gap: 1, py: 1 },
+                    '& tbody tr': {
+                      display: 'grid',
+                      gridTemplateColumns: '1fr auto',
+                      columnGap: 1,
+                      rowGap: 0.75,
+                      p: 1.5,
+                      border: 1,
+                      borderColor: 'divider',
+                      borderRadius: 1.5,
+                      bgcolor: 'background.paper',
+                    },
+                    '& tbody td': { display: 'block', border: 0, p: 0 },
+                    // Nombre y acciones comparten la primera línea.
+                    '& tbody td:first-of-type': { gridColumn: 1, gridRow: 1, minWidth: 0 },
+                    '& tbody td:last-of-type': {
+                      gridColumn: 2,
+                      gridRow: 1,
+                      alignSelf: 'start',
+                    },
+                    // Estado, ingreso y cama, en fila debajo.
+                    '& tbody td:not(:first-of-type):not(:last-of-type)': {
+                      gridColumn: '1 / -1',
+                      pl: '46px',
+                    },
+                  },
+                })}
+              >
                 <TableHead>
                   <TableRow>
                     <TableCell>{t('patients.col.patient')}</TableCell>

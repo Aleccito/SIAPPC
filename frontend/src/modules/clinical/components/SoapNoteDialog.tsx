@@ -94,7 +94,7 @@ export function SoapNoteDialog({ open, note, noteId, onClose, onEdit, onAddendum
                 flexWrap: 'wrap',
                 gap: 4,
                 bgcolor: 'action.hover',
-                borderRadius: 2,
+                borderRadius: 1,
                 px: 2,
                 py: 1.5,
               }}
@@ -120,7 +120,7 @@ export function SoapNoteDialog({ open, note, noteId, onClose, onEdit, onAddendum
               {t('soapDetalle.progreso')}
             </Typography>
 
-            <Box sx={{ bgcolor: 'action.hover', borderRadius: 2, px: 2, py: 1.5 }}>
+            <Box sx={{ bgcolor: 'action.hover', borderRadius: 1, px: 2, py: 1.5 }}>
               <Typography
                 variant="body2"
                 color={soapTexto(data) ? 'text.primary' : 'text.secondary'}

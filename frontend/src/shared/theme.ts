@@ -1,4 +1,4 @@
-import { createTheme } from '@mui/material/styles'
+import { createTheme, responsiveFontSizes } from '@mui/material/styles'
 
 // El azul de la marca, tomado del logo. Vive aquí y no dentro de BrandLogo para
 // que el color de la interfaz y el del logo no puedan separarse: si algún día
@@ -46,13 +46,13 @@ export const motion = {
   sweep: '4000ms',
 } as const
 
-export const theme = createTheme({
+export const theme = responsiveFontSizes(createTheme({
   palette: {
     mode: 'light',
     background: {
-      // El área de contenido es blanca. Las tarjetas se distinguen por su
-      // borde, no por un cambio de fondo.
-      default: '#ffffff',
+      // Fondo gris azulado muy suave: las tarjetas blancas se separan solas
+      // y la pantalla deja de ser una hoja blanca entera.
+      default: '#f1f5f9',
       paper: '#ffffff',
     },
     primary: { main: brandBlue },
@@ -65,7 +65,7 @@ export const theme = createTheme({
       secondary: '#64748b',
     },
   },
-  shape: { borderRadius: 12 },
+  shape: { borderRadius: 8 },
   typography: {
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
     h5: { fontWeight: 700, letterSpacing: '-0.01em' },
@@ -97,11 +97,83 @@ export const theme = createTheme({
           fontWeight: 600,
           // Respuesta al presionar: el botón reconoce el clic antes de que la
           // navegación o la mutación que dispara alcance a responder.
-          transition: 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)',
+          // Se listan los colores también: un `transition` propio reemplaza el
+          // de MUI entero, y sin ellos el hover cambiaba de golpe.
+          transition:
+            'transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease',
           '&:active': { transform: 'scale(0.97)' },
           '@media (prefers-reduced-motion: reduce)': {
-            transition: 'none',
+            transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
             '&:active': { transform: 'none' },
+          },
+        },
+      },
+    },
+    // Foco de teclado visible en todo lo pulsable: Button, IconButton,
+    // MenuItem, ListItemButton, Chip clicable...
+    MuiButtonBase: {
+      styleOverrides: {
+        root: {
+          '&.Mui-focusVisible': { outline: `2px solid ${brandBlue}`, outlineOffset: 2 },
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          transition: 'background-color 150ms ease',
+          // Dedo en tablet: área mínima de 44 px.
+          '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 },
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: { root: { '@media (pointer: coarse)': { minHeight: 44 } } },
+    },
+    // Menús y popovers flotan: sombra en vez del borde plano de Paper.
+    MuiPopover: {
+      defaultProps: { transitionDuration: 150 },
+      styleOverrides: {
+        paper: { border: 'none', boxShadow: '0 8px 24px -4px rgba(15,23,42,0.16)' },
+      },
+    },
+    MuiMenu: { defaultProps: { transitionDuration: 150 } },
+    MuiBackdrop: {
+      styleOverrides: { root: { backgroundColor: 'rgba(15,23,42,0.4)' } },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          border: 'none',
+          boxShadow: '0 24px 48px -12px rgba(15,23,42,0.25)',
+          // En teléfono el diálogo ocupa la pantalla: con márgenes de 32 px el
+          // formulario quedaba apretado en 360 px.
+          [theme.breakpoints.down('sm')]: {
+            margin: 0,
+            width: '100%',
+            maxWidth: '100%',
+            height: '100%',
+            maxHeight: '100%',
+            borderRadius: 0,
+          },
+        }),
+      },
+    },
+    MuiDialogActions: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          [theme.breakpoints.down('sm')]: { flexWrap: 'wrap', gap: 8 },
+        }),
+      },
+    },
+    MuiCssBaseline: {
+      styleOverrides: {
+        // Las transiciones internas de MUI (Collapse, Grow, Fade) no miran
+        // esta preferencia por sí solas.
+        '@media (prefers-reduced-motion: reduce)': {
+          '*, *::before, *::after': {
+            animationDuration: '0.01ms !important',
+            transitionDuration: '0.01ms !important',
           },
         },
       },
@@ -114,6 +186,10 @@ export const theme = createTheme({
     },
     MuiTableCell: {
       styleOverrides: {
+        // En teléfono, menos relleno lateral: las columnas se partían.
+        root: ({ theme }) => ({
+          [theme.breakpoints.down('sm')]: { paddingLeft: 8, paddingRight: 8 },
+        }),
         head: {
           fontSize: 11,
           fontWeight: 600,
@@ -125,4 +201,4 @@ export const theme = createTheme({
       },
     },
   },
-})
+}), { factor: 2.5 })

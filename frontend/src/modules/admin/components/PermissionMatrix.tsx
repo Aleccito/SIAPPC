@@ -103,7 +103,7 @@ export function PermissionMatrix({ roleId }: { roleId: string }) {
 
       <TableContainer component={Paper}>
         <LoadingBar loading={permissions.isPending || mutation.isPending} />
-        <Table aria-label={t('matrix.title')} size="small">
+        <Table aria-label={t('matrix.title')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('matrix.col.module')}</TableCell>

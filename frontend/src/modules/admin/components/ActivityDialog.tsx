@@ -113,7 +113,7 @@ export function ActivityDialog({ user, onClose }: Props) {
           <Paper>
             <LoadingBar loading={isPending} />
             <TableContainer>
-              <Table aria-label={t('users.activity.title')} size="small">
+              <Table aria-label={t('users.activity.title')} size="small" sx={{ minWidth: 640 }}>
                 <TableHead>
                   <TableRow>
                     <TableCell>{t('users.activity.col.when')}</TableCell>

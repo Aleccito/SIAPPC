@@ -105,7 +105,7 @@ export function PatientRecordHeader({ patient }: { patient: Patient }) {
         {/* PENDIENTE: sin endpoint de generación de reportes, y la nota SOAP se
             escribe hoy en /expediente; se dejan desactivados en vez de ofrecer
             botones que no llevan a ninguna parte. */}
-        <Stack direction="row" spacing={1}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
           <Button variant="outlined" startIcon={<DescriptionOutlinedIcon />} disabled>
             {t('antecedentes.generateReport')}
           </Button>

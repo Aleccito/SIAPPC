@@ -120,7 +120,7 @@ export function ReportsPage() {
       <TableContainer component={Paper}>
         {/* Height is reserved so a refetch does not shift the table. */}
         <LoadingBar loading={isPending} />
-        <Table aria-label={t('reports.title')} size="small">
+        <Table aria-label={t('reports.title')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('reports.col.name')}</TableCell>

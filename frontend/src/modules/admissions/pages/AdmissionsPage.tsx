@@ -234,7 +234,7 @@ export function AdmissionsPage() {
 
           <TableContainer component={Paper}>
             <LoadingBar loading={loading} />
-            <Table aria-label={t('admissions.tab.admissions')} size="small">
+            <Table aria-label={t('admissions.tab.admissions')} size="small" sx={{ minWidth: 640 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>{t('admissions.col.patient')}</TableCell>
@@ -330,7 +330,7 @@ export function AdmissionsPage() {
 
           <TableContainer component={Paper}>
             <LoadingBar loading={loading} />
-            <Table aria-label={t('admissions.tab.beds')} size="small">
+            <Table aria-label={t('admissions.tab.beds')} size="small" sx={{ minWidth: 640 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>{t('beds.col.code')}</TableCell>
@@ -417,7 +417,7 @@ export function AdmissionsPage() {
 
           <TableContainer component={Paper}>
             <LoadingBar loading={loading} />
-            <Table aria-label={t('admissions.tab.appointments')} size="small">
+            <Table aria-label={t('admissions.tab.appointments')} size="small" sx={{ minWidth: 640 }}>
               <TableHead>
                 <TableRow>
                   <TableCell>{t('appointments.col.at')}</TableCell>

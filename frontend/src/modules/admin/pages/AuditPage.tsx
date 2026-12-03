@@ -211,7 +211,7 @@ export function AuditPage() {
 
       <TableContainer component={Paper}>
         <LoadingBar loading={audit.isFetching} />
-        <Table aria-label={t('audit.title')} size="small">
+        <Table aria-label={t('audit.title')} size="small" sx={{ minWidth: 720 }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: 200 }}>{t('audit.col.when')}</TableCell>

@@ -275,7 +275,8 @@ const es = {
   'nav.audit': 'Auditoría',
 
   'layout.mainNav': 'Navegación principal',
-  'layout.toggleNav': 'Plegar o desplegar la navegación',
+  'layout.toggleNav': 'Abrir o cerrar el menú',
+  'layout.account': 'Tu cuenta',
   'layout.notifications': 'Notificaciones',
   'layout.skipToContent': 'Saltar al contenido',
   'layout.mainContent': 'Contenido principal',

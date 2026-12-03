@@ -90,7 +90,7 @@ export function BedOccupancyWidget() {
             variant="determinate"
             value={Math.round(unit.rate * 100)}
             color={occupancyColor(unit.rate)}
-            sx={{ height: 6, borderRadius: 3, my: 0.5 }}
+            sx={{ height: 6, borderRadius: 999, my: 0.5 }}
           />
           <Typography variant="caption" color="text.secondary">
             {t('dash.occupancy.detail', {
@@ -240,7 +240,7 @@ export function RecentReportsWidget() {
   return (
     <Stack spacing={1}>
       <TableContainer>
-        <Table aria-label={t('dash.widget.recentReports')} size="small">
+        <Table aria-label={t('dash.widget.recentReports')} size="small" sx={{ minWidth: 480 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('reports.col.name')}</TableCell>
