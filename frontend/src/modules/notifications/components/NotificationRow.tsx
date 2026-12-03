@@ -72,7 +72,7 @@ export function NotificationRow({
           placeItems: 'center',
           width: dense ? 32 : 40,
           height: dense ? 32 : 40,
-          borderRadius: 2,
+          borderRadius: 1,
           ...kindTile(theme, notification.kind),
         })}
       >

@@ -182,7 +182,7 @@ export function UsersPage() {
       <TableContainer component={Paper}>
         {/* Altura reservada: al cambiar un estado la tabla no debe saltar. */}
         <LoadingBar loading={users.isPending || mutation.isPending} />
-        <Table aria-label={t('users.title')} size="small">
+        <Table aria-label={t('users.title')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('users.col.name')}</TableCell>

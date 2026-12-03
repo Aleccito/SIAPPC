@@ -44,7 +44,7 @@ export function VitalsMonitor({
         bgcolor: sidebar.bg,
         color: sidebar.text,
         border: 'none',
-        borderRadius: 3,
+        borderRadius: 1.5,
       }}
     >
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 2 }}>
@@ -89,7 +89,7 @@ export function VitalsMonitor({
       <Box
         sx={{
           bgcolor: '#000000',
-          borderRadius: 2,
+          borderRadius: 1,
           p: 1.5,
           mb: 2,
           position: 'relative',
@@ -136,7 +136,7 @@ export function VitalsMonitor({
               key={spec.variable}
               sx={{
                 border: `1px solid ${sidebar.border}`,
-                borderRadius: 2,
+                borderRadius: 1,
                 p: 1.75,
               }}
             >

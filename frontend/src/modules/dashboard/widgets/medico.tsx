@@ -247,7 +247,7 @@ export function AssignedPatientsWidget() {
       </Stack>
 
       <TableContainer>
-        <Table aria-label={t('dash.widget.assignedPatients')} size="small">
+        <Table aria-label={t('dash.widget.assignedPatients')} size="small" sx={{ minWidth: 480 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('dash.col.patient')}</TableCell>
@@ -463,7 +463,7 @@ function PatientTrends({ patient }: { patient: AssignedPatient }) {
   const device = patient.device!
 
   return (
-    <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 2, p: 1.5 }}>
+    <Box sx={{ border: 1, borderColor: 'divider', borderRadius: 1, p: 1.5 }}>
       <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
         {patient.name}
       </Typography>

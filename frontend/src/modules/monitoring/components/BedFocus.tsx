@@ -114,7 +114,7 @@ export function BedFocus({ bed }: { bed: MonitoredBed }) {
     <Paper
       sx={{
         p: { xs: 2, sm: 3 },
-        borderRadius: 4,
+        borderRadius: 2,
         bgcolor: sidebar.bg,
         color: sidebar.text,
         // El borde grueso del color del estado es lo que se ve antes que nada al
@@ -175,7 +175,7 @@ export function BedFocus({ bed }: { bed: MonitoredBed }) {
         </Stack>
       </Stack>
 
-      <Box sx={{ bgcolor: '#000000', borderRadius: 3, p: { xs: 1.5, sm: 2.5 } }}>
+      <Box sx={{ bgcolor: '#000000', borderRadius: 1.5, p: { xs: 1.5, sm: 2.5 } }}>
         {/* Ocupa toda la pantalla de la tablet: si este panel dejó de valer, es
             lo primero que hay que leer, antes que cualquier cifra. */}
         {sinSenal && (
@@ -209,7 +209,7 @@ export function BedFocus({ bed }: { bed: MonitoredBed }) {
         {/* Barre solo si la última lectura es de este minuto: un trazo quieto
             dice que el equipo dejó de mandar, que es lo que hay que ver antes de
             fiarse de las cifras de arriba. */}
-        <Box sx={{ mt: 2, border: `1px solid ${sidebar.border}`, borderRadius: 2 }}>
+        <Box sx={{ mt: 2, border: `1px solid ${sidebar.border}`, borderRadius: 1 }}>
           {/* Tres casos, en orden de fidelidad: la onda del equipo, el trazo al
               ritmo medido, o nada. "Nada" no es una línea plana —eso en un ECG
               es asistolia— sino el motivo escrito. */}

@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react'
+import { keyframes } from '@emotion/react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Avatar,
   Backdrop,
   Box,
   Collapse,
+  Divider,
   IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   Toolbar,
   Typography,
-  alpha,
-  useMediaQuery,
 } from '@mui/material'
-import type { Theme } from '@mui/material'
-import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LogoutIcon from '@mui/icons-material/Logout'
@@ -27,7 +27,7 @@ import { useAuth } from '../modules/auth/useAuth'
 import { NotificationsBell } from '../modules/notifications/components/NotificationsBell'
 import { BrandLogo } from '../shared/BrandLogo'
 import { useLanguage } from '../shared/i18n/useLanguage'
-import { sidebar } from '../shared/theme'
+import { brandBlue, sidebar } from '../shared/theme'
 import { isNavGroup, modules } from '../modules/registry'
 import type { AppModule, NavGroup } from '../modules/registry'
 import type { StringKey } from '../shared/i18n/dictionary'
@@ -46,7 +46,11 @@ export function AppLayout() {
   )
 }
 
-const COLLAPSED_KEY = 'app.sidebarCollapsed'
+// El panel crece desde el botón que lo abre.
+const menuIn = keyframes`
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+`
 
 // Alto fijo de la barra superior: el menú lateral se pega justo debajo.
 const BAR_HEIGHT = 72
@@ -88,7 +92,7 @@ function NavRow({
       // y no una entrada del menú.
       end={module.path === '/' || hasNavDescendant(module.path)}
       sx={{
-        borderRadius: 2,
+        borderRadius: 1,
         mb: 0.5,
         color: sidebar.textMuted,
         // El hover solo se aplica con ratón: en táctil el navegador lo dispara
@@ -122,36 +126,33 @@ function NavRow({
 
 function AppLayoutInner() {
   const { user, logout } = useAuth()
-  const { t, locale } = useLanguage()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const header = usePageHeaderValue()
 
-  // En computadora, ocultar el menú le da todo el ancho al contenido. Se
-  // recuerda entre recargas: quien trabaja sin menú no quiere ocultarlo en
-  // cada visita.
-  const [storedHidden, setHidden] = useState(() => localStorage.getItem(COLLAPSED_KEY) === 'true')
-
-  // En teléfono y tablet vertical el menú no ocupa espacio: está oculto y solo
-  // aparece con el botón de las tres líneas, flotando encima del contenido.
-  // Se cierra al tocar fuera o al navegar.
-  const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
-  // Se guarda la ruta en la que se abrió: al navegar deja de coincidir y el
-  // menú se cierra solo.
-  const [mobileOpenAt, setMobileOpenAt] = useState<string | null>(null)
-  const mobileOpen = isMobile && mobileOpenAt === pathname
-  const sidebarVisible = isMobile ? mobileOpen : !storedHidden
+  // El menú es un panel flotante en todos los tamaños: no le quita ancho al
+  // contenido. Se guarda la ruta en la que se abrió: al navegar deja de
+  // coincidir y el panel se cierra solo.
+  const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
+  const sidebarVisible = menuOpenAt === pathname
 
   function toggleSidebar() {
-    if (isMobile) {
-      setMobileOpenAt(mobileOpen ? null : pathname)
-      return
-    }
-    setHidden((value) => {
-      localStorage.setItem(COLLAPSED_KEY, String(!value))
-      return !value
-    })
+    setMenuOpenAt(sidebarVisible ? null : pathname)
   }
+
+  // Escape cierra el panel, como cualquier otro menú flotante.
+  useEffect(() => {
+    if (!sidebarVisible) return
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpenAt(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [sidebarVisible])
+
+  // Menú de la cuenta: nombre, rol y cerrar sesión detrás de la inicial.
+  const [userAnchor, setUserAnchor] = useState<HTMLElement | null>(null)
 
   // Grupos abiertos o cerrados a mano. Sin entrada aquí, un grupo se muestra
   // abierto si la pantalla actual es uno de sus hijos.
@@ -205,13 +206,8 @@ function AppLayoutInner() {
     .reduce<AppModule | null>((best, m) => (!best || m.path.length > best.path.length ? m : best), null)
     ?.icon
 
-  const today = new Date().toLocaleDateString(locale, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-
   async function handleLogout() {
+    setUserAnchor(null)
     await logout()
     navigate('/login', { replace: true })
   }
@@ -241,7 +237,7 @@ function AppLayoutInner() {
           zIndex: (theme) => theme.zIndex.tooltip,
           px: 2,
           py: 1,
-          borderRadius: 2,
+          borderRadius: 1,
           bgcolor: 'primary.main',
           color: '#ffffff',
           fontWeight: 600,
@@ -265,10 +261,12 @@ function AppLayoutInner() {
           top: 0,
           zIndex: (theme) => theme.zIndex.drawer + 1,
           height: BAR_HEIGHT,
-          bgcolor: 'background.paper',
-          borderBottom: 1,
-          borderColor: 'divider',
-          gap: 2,
+          // Azul noche del menú que se funde en el azul de marca: une la
+          // barra con el panel que despliega en vez de dejarla blanca y suelta.
+          background: `linear-gradient(90deg, ${sidebar.bg} 0%, ${sidebar.bg} 35%, ${brandBlue} 100%)`,
+          color: '#ffffff',
+          gap: { xs: 1, sm: 2 },
+          '& .MuiIconButton-root': { color: 'inherit' },
         }}
       >
         {/* El encabezado de la pantalla vive aquí y en ningún otro sitio: lo
@@ -294,7 +292,7 @@ function AppLayoutInner() {
 
           <Box
             aria-hidden
-            sx={{ width: '1px', height: 28, bgcolor: 'divider', flexShrink: 0 }}
+            sx={{ width: '1px', height: 28, bgcolor: 'rgba(255,255,255,0.2)', flexShrink: 0 }}
           />
 
           <IconButton
@@ -305,18 +303,15 @@ function AppLayoutInner() {
             sx={{
               width: { xs: 44, md: 36 },
               height: { xs: 44, md: 36 },
-              borderRadius: 2,
-              color: 'primary.main',
-              bgcolor: (theme) => alpha(theme.palette.primary.main, sidebarVisible ? 0.16 : 0.08),
+              borderRadius: 1,
+              bgcolor: sidebarVisible ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.1)',
               transition: 'background-color 150ms ease',
               '@media (hover: hover) and (pointer: fine)': {
-                '&:hover': {
-                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.2),
-                },
+                '&:hover': { bgcolor: 'rgba(255,255,255,0.25)' },
               },
               '&.Mui-focusVisible': {
                 outline: 2,
-                outlineColor: 'primary.main',
+                outlineColor: '#ffffff',
                 outlineOffset: 2,
               },
               '& svg': {
@@ -346,9 +341,8 @@ function AppLayoutInner() {
                 width: 28,
                 height: 28,
                 borderRadius: '50%',
-                color: 'primary.main',
                 border: 1,
-                borderColor: (theme) => alpha(theme.palette.primary.main, 0.3),
+                borderColor: 'rgba(255,255,255,0.35)',
               }}
             >
               <ActiveIcon sx={{ fontSize: 16 }} />
@@ -361,42 +355,60 @@ function AppLayoutInner() {
             {header.title}
           </Typography>
           {header.description && (
-            <Typography variant="body2" color="text.secondary" noWrap>
+            <Typography variant="body2" noWrap sx={{ color: sidebar.textMuted }}>
               {header.description}
             </Typography>
           )}
         </Box>
 
-        <Stack
-          direction="row"
-          spacing={0.5}
-          sx={{ alignItems: 'center', display: { xs: 'none', sm: 'flex' } }}
-        >
-          <CalendarTodayOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-          <Typography variant="body2" color="text.secondary">
-            {today}
-          </Typography>
-        </Stack>
-
         <NotificationsBell />
 
-        {/* Usuario y cierre de sesión fuera del menú: siempre a mano. */}
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-          <Avatar sx={{ width: 32, height: 32, fontSize: 14, fontWeight: 600 }}>
+        {/* La cuenta cabe en un solo botón: su inicial. Nombre, rol y cerrar
+            sesión aparecen al pulsarlo. */}
+        <IconButton
+          onClick={(event) => setUserAnchor(event.currentTarget)}
+          aria-label={t('layout.account')}
+          aria-haspopup="menu"
+          aria-expanded={Boolean(userAnchor)}
+          sx={{ p: 0.5, flexShrink: 0 }}
+        >
+          <Avatar
+            sx={{
+              width: 34,
+              height: 34,
+              fontSize: 14,
+              fontWeight: 700,
+              bgcolor: '#ffffff',
+              color: sidebar.bg,
+            }}
+          >
             {user?.name.charAt(0)}
           </Avatar>
-          <Stack spacing={0} sx={{ minWidth: 0, display: { xs: 'none', lg: 'flex' } }}>
-            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+        </IconButton>
+        <Menu
+          anchorEl={userAnchor}
+          open={Boolean(userAnchor)}
+          onClose={() => setUserAnchor(null)}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+          slotProps={{ paper: { sx: { mt: 1, minWidth: 220 } } }}
+        >
+          <Box sx={{ px: 2, py: 1.5 }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {user?.name}
             </Typography>
-            <Typography variant="caption" noWrap color="text.secondary">
+            <Typography variant="caption" color="text.secondary">
               {user?.roleLabel}
             </Typography>
-          </Stack>
-          <IconButton onClick={handleLogout} aria-label={t('action.signOut')} edge="end">
-            <LogoutIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+          </Box>
+          <Divider />
+          <MenuItem onClick={handleLogout} sx={{ mt: 0.5 }}>
+            <ListItemIcon>
+              <LogoutIcon fontSize="small" />
+            </ListItemIcon>
+            {t('action.signOut')}
+          </MenuItem>
+        </Menu>
       </Toolbar>
 
       <Box sx={{ display: 'flex', flexGrow: 1 }}>
@@ -407,29 +419,34 @@ function AppLayoutInner() {
             de esta caja y nada más lo toca.
             `position: sticky` + la altura bajo la barra conservan lo único que aportaba
             el Drawer: que la barra se quede fija mientras el contenido baja. */}
-        {mobileOpen && (
+        {sidebarVisible && (
           <Backdrop
             open
-            onClick={() => setMobileOpenAt(null)}
-            sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
+            onClick={() => setMenuOpenAt(null)}
+            sx={{ zIndex: (theme) => theme.zIndex.drawer - 1, bgcolor: 'rgba(15,23,42,0.25)' }}
           />
         )}
         <Box
           component="aside"
           style={{ width: sidebar.width }}
           sx={{
-            flexShrink: 0,
-            alignSelf: 'flex-start',
-            position: mobileOpen ? 'fixed' : 'sticky',
-            left: 0,
-            zIndex: mobileOpen ? (theme) => theme.zIndex.drawer : undefined,
-            top: BAR_HEIGHT,
-            height: `calc(100dvh - ${BAR_HEIGHT}px)`,
+            position: 'fixed',
+            top: BAR_HEIGHT + 8,
+            left: 'calc(8px + env(safe-area-inset-left))',
+            zIndex: (theme) => theme.zIndex.drawer,
+            maxWidth: 'calc(100vw - 16px)',
+            maxHeight: `calc(100dvh - ${BAR_HEIGHT + 16}px)`,
             // Oculto con `display: none`: así tampoco recibe el foco del teclado.
             display: sidebarVisible ? 'flex' : 'none',
             flexDirection: 'column',
             bgcolor: sidebar.bg,
             color: sidebar.text,
+            borderRadius: 1.5,
+            py: 1,
+            boxShadow: '0 16px 40px -8px rgba(15,23,42,0.45)',
+            transformOrigin: 'top left',
+            animation: `${menuIn} 180ms cubic-bezier(0.23, 1, 0.32, 1)`,
+            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
             overflowX: 'hidden',
             overflowY: 'auto',
             // Llegar al final del menú no debe arrastrar la página de detrás: el
@@ -438,8 +455,6 @@ function AppLayoutInner() {
             // El menú va pegado al borde izquierdo y llega hasta abajo: en un
             // móvil con muesca o barra de gestos, las últimas entradas quedan
             // debajo del sistema sin esto.
-            pl: 'env(safe-area-inset-left)',
-            pb: 'env(safe-area-inset-bottom)',
           }}
         >
           <Box>
@@ -474,7 +489,7 @@ function AppLayoutInner() {
                       aria-expanded={open}
                       aria-controls={groupId}
                       sx={{
-                        borderRadius: 2,
+                        borderRadius: 1,
                         mb: 0.5,
                         color: sidebar.textMuted,
                         '@media (hover: hover) and (pointer: fine)': {

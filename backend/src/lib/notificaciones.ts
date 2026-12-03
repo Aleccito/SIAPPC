@@ -82,6 +82,8 @@ export type AlertaNotificable = {
   dispositivoId: number;
   /** Paciente al que está asignado el equipo, o null si el equipo está libre. */
   pacienteId: number | null;
+  /** Hospital del equipo: quien ve su tablero recibe el aviso. */
+  hospitalId: number;
   tipo: string;
   severidad: AlertSeverity;
 };
@@ -105,26 +107,21 @@ export async function notificarAlerta(
 ): Promise<number[]> {
   if (!SEVERIDADES_NOTIFICABLES.has(alerta.severidad)) return [];
 
-  // Sin paciente asignado al equipo no hay a quién dirigirla. Se podría avisar
-  // a toda la unidad, y es justo lo que NO se hace: un aviso que le llega a
-  // todos no es de nadie. Un equipo transmitiendo sin paciente es un problema
-  // de inventario, y para eso está el tablero de dispositivos.
-  if (alerta.pacienteId === null) return [];
-
   try {
-    // Los responsables del paciente, que es lo que significa `medico_paciente`.
-    // `distinct` porque la unicidad de esa tabla incluye la fecha: reasignar al
-    // mismo médico otro día crea una segunda fila viva.
-    const asignaciones = await prisma.medicoPaciente.findMany({
-      where: {
-        paciente_id: alerta.pacienteId,
-        activo: true,
-        // A una cuenta suspendida no se le apila trabajo que no va a ver.
-        usuario: { activo: true },
-      },
-      select: { usuario_id: true },
-      distinct: ["usuario_id"],
-    });
+    // Mismo público que el tablero: toda cuenta activa del hospital cuyo rol
+    // puede ver alertas. Antes solo se avisaba a los médicos asignados al
+    // paciente, y el resultado era una campana vacía mientras el tablero
+    // mostraba la misma alerta: dos verdades distintas en una pantalla.
+    const asignaciones = await prisma.$queryRaw<{ usuario_id: number }[]>`
+      SELECT DISTINCT u.usuario_id
+      FROM usuario u
+      JOIN rol_permiso rp ON rp.rol_id = u.rol_id
+      JOIN permiso p ON p.permiso_id = rp.permiso_id
+      WHERE u.hospital_id = ${alerta.hospitalId}
+        AND u.activo = TRUE
+        AND p.modulo = 'alertas'
+        AND rp.puede_ver = TRUE
+    `;
 
     const destinatarios = asignaciones.map((fila) => fila.usuario_id);
     if (destinatarios.length === 0) return [];

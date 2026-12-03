@@ -44,7 +44,7 @@ export function NurseAssignmentsWidget() {
   return (
     <Stack spacing={1}>
       <TableContainer>
-        <Table aria-label={t('dash.widget.nurseAssignments')} size="small">
+        <Table aria-label={t('dash.widget.nurseAssignments')} size="small" sx={{ minWidth: 480 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('dash.col.patient')}</TableCell>

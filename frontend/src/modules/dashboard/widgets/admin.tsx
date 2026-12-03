@@ -134,7 +134,7 @@ export function DeviceConnectivityWidget() {
       </Box>
 
       <TableContainer>
-        <Table aria-label={t('dash.widget.deviceConnectivity')} size="small">
+        <Table aria-label={t('dash.widget.deviceConnectivity')} size="small" sx={{ minWidth: 480 }}>
           <TableHead>
             <TableRow>
               <TableCell>{t('dash.col.device')}</TableCell>
@@ -207,9 +207,9 @@ export function PlatformUsageWidget() {
                 {count}
               </Typography>
             </Stack>
-            <Box sx={{ height: 6, bgcolor: 'action.hover', borderRadius: 3 }}>
+            <Box sx={{ height: 6, bgcolor: 'action.hover', borderRadius: 1.5 }}>
               <Box
-                sx={{ height: 6, width: bar(count), bgcolor: 'primary.main', borderRadius: 3 }}
+                sx={{ height: 6, width: bar(count), bgcolor: 'primary.main', borderRadius: 1.5 }}
               />
             </Box>
           </Box>

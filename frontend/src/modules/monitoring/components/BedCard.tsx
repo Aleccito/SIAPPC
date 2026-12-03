@@ -114,7 +114,7 @@ export function BedCard({ bed }: { bed: MonitoredBed }) {
     return (
       <Paper
         variant="outlined"
-        sx={{ p: 2, borderRadius: 3, bgcolor: 'action.hover', minHeight: 220 }}
+        sx={{ p: 2, borderRadius: 1.5, bgcolor: 'action.hover', minHeight: 220 }}
       >
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 3 }}>
           <LocalHotelOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
@@ -138,7 +138,7 @@ export function BedCard({ bed }: { bed: MonitoredBed }) {
       variant="outlined"
       sx={{
         p: 2,
-        borderRadius: 3,
+        borderRadius: 1.5,
         borderWidth: 2,
         borderColor: accent,
         position: 'relative',
@@ -202,7 +202,7 @@ export function BedCard({ bed }: { bed: MonitoredBed }) {
         )}
       </Typography>
 
-      <Box sx={{ bgcolor: '#000000', borderRadius: 2, p: 1.5, mt: 1.5 }}>
+      <Box sx={{ bgcolor: '#000000', borderRadius: 1, p: 1.5, mt: 1.5 }}>
         {/* Rótulo sobre el panel, no un texto más abajo: lo que hay que ver de
             lejos es que este panel entero dejó de valer, no una cifra suelta. */}
         {sinSenal && (

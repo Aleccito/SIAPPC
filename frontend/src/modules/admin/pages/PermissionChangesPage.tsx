@@ -48,7 +48,7 @@ export function PermissionChangesPage() {
 
       <TableContainer component={Paper}>
         <LoadingBar loading={changes.isFetching} />
-        <Table aria-label={t('permissionChanges.title')} size="small">
+        <Table aria-label={t('permissionChanges.title')} size="small" sx={{ minWidth: 640 }}>
           <TableHead>
             <TableRow>
               <TableCell sx={{ width: 200 }}>{t('permissionChanges.col.when')}</TableCell>

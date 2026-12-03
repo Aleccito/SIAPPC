@@ -215,7 +215,7 @@ export function LoginPage() {
                     placeItems: 'center',
                     width: 40,
                     height: 40,
-                    borderRadius: 2,
+                    borderRadius: 1,
                     bgcolor: '#ffffff14',
                     border: `1px solid ${sidebar.border}`,
                   }}

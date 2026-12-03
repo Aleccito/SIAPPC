@@ -254,6 +254,7 @@ async function ingestReading(payload: TelemetryPayload, logger: FastifyBaseLogge
             alertaId: creada.alerta_id,
             dispositivoId: dispositivo.dispositivo_id,
             pacienteId: contexto.paciente?.paciente_id ?? null,
+            hospitalId: contexto.hospital_id,
             tipo: alert.tipo,
             severidad: alert.severidad,
           },
