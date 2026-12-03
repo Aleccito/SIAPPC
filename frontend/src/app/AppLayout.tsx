@@ -271,7 +271,6 @@ function AppLayoutInner() {
           // Oculto con `display: none`: así tampoco recibe el foco del teclado.
           display: sidebarVisible ? 'flex' : 'none',
           flexDirection: 'column',
-          justifyContent: 'space-between',
           bgcolor: sidebar.bg,
           color: sidebar.text,
           overflowX: 'hidden',
@@ -280,36 +279,13 @@ function AppLayoutInner() {
           // menú es una columna propia y su desplazamiento se queda en ella.
           overscrollBehavior: 'contain',
           // El menú va pegado al borde izquierdo y llega hasta abajo: en un
-          // móvil con muesca o barra de gestos, el botón de cerrar sesión queda
+          // móvil con muesca o barra de gestos, las últimas entradas quedan
           // debajo del sistema sin esto.
           pl: 'env(safe-area-inset-left)',
           pb: 'env(safe-area-inset-bottom)',
         }}
       >
         <Box>
-          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 2 }}>
-            <BrandLogo size={36} variant="onBlue" />
-            <Stack spacing={0}>
-              <Typography variant="subtitle1" noWrap sx={{ lineHeight: 1.2, fontWeight: 700 }}>
-                {t('brand.name')}
-              </Typography>
-              {user && (
-                <Typography
-                  variant="caption"
-                  noWrap
-                  sx={{
-                    color: sidebar.textMuted,
-                    letterSpacing: '0.08em',
-                    lineHeight: 1.2,
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {user.roleLabel}
-                </Typography>
-              )}
-            </Stack>
-          </Stack>
-
           <List id="app-sidebar" component="nav" aria-label={t('layout.mainNav')} sx={{ px: 1.5 }}>
             {visibleModules.map((entry) => {
               if (!isNavGroup(entry)) {
@@ -374,49 +350,6 @@ function AppLayoutInner() {
             })}
           </List>
         </Box>
-
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{
-            alignItems: 'center',
-            p: 2,
-            borderTop: `1px solid ${sidebar.border}`,
-          }}
-        >
-          <Avatar
-            sx={{
-              width: 36,
-              height: 36,
-              bgcolor: sidebar.hoverBg,
-              color: sidebar.textMuted,
-              fontSize: 14,
-              fontWeight: 600,
-            }}
-          >
-            {user?.name.charAt(0)}
-          </Avatar>
-          <Stack spacing={0} sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
-              {user?.name}
-            </Typography>
-            <Typography variant="caption" noWrap sx={{ color: sidebar.textMuted }}>
-              {user?.email}
-            </Typography>
-          </Stack>
-          <IconButton
-            onClick={handleLogout}
-            aria-label={t('action.signOut')}
-            sx={{
-              color: sidebar.textMuted,
-              '@media (hover: hover) and (pointer: fine)': {
-                '&:hover': { color: sidebar.text },
-              },
-            }}
-          >
-            <LogoutIcon fontSize="small" />
-          </IconButton>
-        </Stack>
       </Box>
 
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -444,6 +377,18 @@ function AppLayoutInner() {
             <MenuIcon />
           </IconButton>
 
+          {/* Logo y nombre fuera del menú: se ven siempre, aunque el menú esté oculto. */}
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
+            <BrandLogo size={32} />
+            <Typography
+              variant="subtitle1"
+              noWrap
+              sx={{ fontWeight: 700, display: { xs: 'none', sm: 'block' } }}
+            >
+              {t('brand.name')}
+            </Typography>
+          </Stack>
+
           <Box sx={{ flexGrow: 1, minWidth: 0 }}>
             <Typography variant="h6" noWrap>
               {header.title}
@@ -467,6 +412,24 @@ function AppLayoutInner() {
           </Stack>
 
           <NotificationsBell />
+
+          {/* Usuario y cierre de sesión fuera del menú: siempre a mano. */}
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
+            <Avatar sx={{ width: 32, height: 32, fontSize: 14, fontWeight: 600 }}>
+              {user?.name.charAt(0)}
+            </Avatar>
+            <Stack spacing={0} sx={{ minWidth: 0, display: { xs: 'none', lg: 'flex' } }}>
+              <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+                {user?.name}
+              </Typography>
+              <Typography variant="caption" noWrap color="text.secondary">
+                {user?.roleLabel}
+              </Typography>
+            </Stack>
+            <IconButton onClick={handleLogout} aria-label={t('action.signOut')} edge="end">
+              <LogoutIcon fontSize="small" />
+            </IconButton>
+          </Stack>
         </Toolbar>
 
         {/* El landmark principal de la aplicación, y el destino del enlace de
