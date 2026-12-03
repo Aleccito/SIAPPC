@@ -46,6 +46,9 @@ export function AppLayout() {
 
 const COLLAPSED_KEY = 'app.sidebarCollapsed'
 
+// Alto fijo de la barra superior: el menú lateral se pega justo debajo.
+const BAR_HEIGHT = 72
+
 // Todas las rutas que aparecen en el menú, cabeceras de sección aparte.
 const NAV_PATHS = modules.flatMap((entry) =>
   isNavGroup(entry) ? entry.children.map((child) => child.path) : [entry.path],
@@ -206,6 +209,7 @@ function AppLayoutInner() {
     <Box
       sx={{
         display: 'flex',
+        flexDirection: 'column',
         minHeight: '100dvh',
         bgcolor: 'background.default',
       }}
@@ -243,194 +247,203 @@ function AppLayoutInner() {
         {t('layout.skipToContent')}
       </Box>
 
-      {/* Columna normal del flex, no un <Drawer>. El papel del Drawer es
-          `position: fixed` y MUI le fija el ancho por dentro: plegarlo exigía
-          pelear con esa anchura desde fuera y el resultado era una barra que
-          ocultaba el texto pero no se encogía. Aquí el ancho es una propiedad
-          de esta caja y nada más lo toca.
-          `position: sticky` + `height: 100dvh` conservan lo único que aportaba
-          el Drawer: que la barra se quede fija mientras el contenido baja. */}
-      {mobileOpen && (
-        <Backdrop
-          open
-          onClick={() => setMobileOpenAt(null)}
-          sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
-        />
-      )}
-      <Box
-        component="aside"
-        style={{ width: sidebar.width }}
+      <Toolbar
         sx={{
-          flexShrink: 0,
-          alignSelf: 'flex-start',
-          position: mobileOpen ? 'fixed' : 'sticky',
-          left: 0,
-          zIndex: mobileOpen ? (theme) => theme.zIndex.drawer : undefined,
+          // Barra de ancho completo encima del menú y del contenido.
+          position: 'sticky',
           top: 0,
-          height: '100dvh',
-          // Oculto con `display: none`: así tampoco recibe el foco del teclado.
-          display: sidebarVisible ? 'flex' : 'none',
-          flexDirection: 'column',
-          bgcolor: sidebar.bg,
-          color: sidebar.text,
-          overflowX: 'hidden',
-          overflowY: 'auto',
-          // Llegar al final del menú no debe arrastrar la página de detrás: el
-          // menú es una columna propia y su desplazamiento se queda en ella.
-          overscrollBehavior: 'contain',
-          // El menú va pegado al borde izquierdo y llega hasta abajo: en un
-          // móvil con muesca o barra de gestos, las últimas entradas quedan
-          // debajo del sistema sin esto.
-          pl: 'env(safe-area-inset-left)',
-          pb: 'env(safe-area-inset-bottom)',
+          zIndex: (theme) => theme.zIndex.drawer + 1,
+          height: BAR_HEIGHT,
+          bgcolor: 'background.paper',
+          borderBottom: 1,
+          borderColor: 'divider',
+          gap: 2,
         }}
       >
-        <Box>
-          <List id="app-sidebar" component="nav" aria-label={t('layout.mainNav')} sx={{ px: 1.5 }}>
-            {visibleModules.map((entry) => {
-              if (!isNavGroup(entry)) {
-                return <NavRow key={entry.path} module={entry} t={t} />
-              }
+        {/* El encabezado de la pantalla vive aquí y en ningún otro sitio: lo
+            pone cada página con usePageHeader(). Antes la barra mostraba la
+            etiqueta del menú y además cada pantalla abría con su propio
+            título, y en seis de las nueve el texto era idéntico —«Pacientes»
+            sobre «Pacientes»—. */}
+        {/* Logo y nombre primero y fijos: abrir el menú no los mueve, solo
+            despliega las opciones debajo. */}
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
+          <BrandLogo size={32} />
+          <Typography
+            variant="subtitle1"
+            noWrap
+            sx={{ fontWeight: 700, display: { xs: 'none', sm: 'block' } }}
+          >
+            {t('brand.name')}
+          </Typography>
+        </Stack>
 
-              const children = entry.children.filter(
-                (child) => !child.requiredRole || child.requiredRole === user?.role,
-              )
+        <IconButton
+          onClick={toggleSidebar}
+          aria-label={t('layout.toggleNav')}
+          aria-expanded={sidebarVisible}
+          aria-controls="app-sidebar"
+        >
+          <MenuIcon />
+        </IconButton>
 
-              const open = isGroupOpen(entry)
-              const groupId = `nav-grupo-${entry.id}`
-
-              return (
-                <Box key={entry.id}>
-                  {/* Toda la fila es el control: no navega, solo abre y cierra.
-                      Sin `component={NavLink}` queda como ButtonBase, es decir
-                      role="button" y tabIndex 0, que responde a Enter y Espacio.
-                      Un enlace estaría mal: no lleva a ninguna parte, y se
-                      anunciaría como enlace e invitaría a abrirlo en otra
-                      pestaña. */}
-                  <ListItemButton
-                    onClick={() => toggleGroup(entry)}
-                    aria-expanded={open}
-                    aria-controls={groupId}
-                    sx={{
-                      borderRadius: 2,
-                      mb: 0.5,
-                      color: sidebar.textMuted,
-                      '@media (hover: hover) and (pointer: fine)': {
-                        '&:hover': {
-                          bgcolor: sidebar.hoverBg,
-                          color: sidebar.text,
-                        },
-                      },
-                    }}
-                  >
-                    <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
-                      <entry.icon fontSize="small" />
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={t(entry.label)}
-                      slotProps={{
-                        primary: { sx: { fontSize: 14, fontWeight: 600 } },
-                      }}
-                    />
-                    {open ? (
-                      <ExpandLessIcon fontSize="small" />
-                    ) : (
-                      <ExpandMoreIcon fontSize="small" />
-                    )}
-                  </ListItemButton>
-                  <Collapse in={open} unmountOnExit>
-                    <List id={groupId} disablePadding sx={{ pl: 2.5 }}>
-                      {children.map((child) => (
-                        <NavRow key={child.path} module={child} nested t={t} />
-                      ))}
-                    </List>
-                  </Collapse>
-                </Box>
-              )
-            })}
-          </List>
+        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+          <Typography variant="h6" noWrap>
+            {header.title}
+          </Typography>
+          {header.description && (
+            <Typography variant="body2" color="text.secondary" noWrap>
+              {header.description}
+            </Typography>
+          )}
         </Box>
-      </Box>
 
-      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-        <Toolbar
+        <Stack
+          direction="row"
+          spacing={0.5}
+          sx={{ alignItems: 'center', display: { xs: 'none', sm: 'flex' } }}
+        >
+          <CalendarTodayOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+          <Typography variant="body2" color="text.secondary">
+            {today}
+          </Typography>
+        </Stack>
+
+        <NotificationsBell />
+
+        {/* Usuario y cierre de sesión fuera del menú: siempre a mano. */}
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
+          <Avatar sx={{ width: 32, height: 32, fontSize: 14, fontWeight: 600 }}>
+            {user?.name.charAt(0)}
+          </Avatar>
+          <Stack spacing={0} sx={{ minWidth: 0, display: { xs: 'none', lg: 'flex' } }}>
+            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+              {user?.name}
+            </Typography>
+            <Typography variant="caption" noWrap color="text.secondary">
+              {user?.roleLabel}
+            </Typography>
+          </Stack>
+          <IconButton onClick={handleLogout} aria-label={t('action.signOut')} edge="end">
+            <LogoutIcon fontSize="small" />
+          </IconButton>
+        </Stack>
+      </Toolbar>
+
+      <Box sx={{ display: 'flex', flexGrow: 1 }}>
+        {/* Columna normal del flex, no un <Drawer>. El papel del Drawer es
+            `position: fixed` y MUI le fija el ancho por dentro: plegarlo exigía
+            pelear con esa anchura desde fuera y el resultado era una barra que
+            ocultaba el texto pero no se encogía. Aquí el ancho es una propiedad
+            de esta caja y nada más lo toca.
+            `position: sticky` + la altura bajo la barra conservan lo único que aportaba
+            el Drawer: que la barra se quede fija mientras el contenido baja. */}
+        {mobileOpen && (
+          <Backdrop
+            open
+            onClick={() => setMobileOpenAt(null)}
+            sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
+          />
+        )}
+        <Box
+          component="aside"
+          style={{ width: sidebar.width }}
           sx={{
-            bgcolor: 'background.paper',
-            borderBottom: 1,
-            borderColor: 'divider',
-            gap: 2,
-            py: 1.5,
+            flexShrink: 0,
+            alignSelf: 'flex-start',
+            position: mobileOpen ? 'fixed' : 'sticky',
+            left: 0,
+            zIndex: mobileOpen ? (theme) => theme.zIndex.drawer : undefined,
+            top: BAR_HEIGHT,
+            height: `calc(100dvh - ${BAR_HEIGHT}px)`,
+            // Oculto con `display: none`: así tampoco recibe el foco del teclado.
+            display: sidebarVisible ? 'flex' : 'none',
+            flexDirection: 'column',
+            bgcolor: sidebar.bg,
+            color: sidebar.text,
+            overflowX: 'hidden',
+            overflowY: 'auto',
+            // Llegar al final del menú no debe arrastrar la página de detrás: el
+            // menú es una columna propia y su desplazamiento se queda en ella.
+            overscrollBehavior: 'contain',
+            // El menú va pegado al borde izquierdo y llega hasta abajo: en un
+            // móvil con muesca o barra de gestos, las últimas entradas quedan
+            // debajo del sistema sin esto.
+            pl: 'env(safe-area-inset-left)',
+            pb: 'env(safe-area-inset-bottom)',
           }}
         >
-          {/* El encabezado de la pantalla vive aquí y en ningún otro sitio: lo
-              pone cada página con usePageHeader(). Antes la barra mostraba la
-              etiqueta del menú y además cada pantalla abría con su propio
-              título, y en seis de las nueve el texto era idéntico —«Pacientes»
-              sobre «Pacientes»—. */}
-          <IconButton
-            onClick={toggleSidebar}
-            aria-label={t('layout.toggleNav')}
-            aria-expanded={sidebarVisible}
-            aria-controls="app-sidebar"
-            edge="start"
-          >
-            <MenuIcon />
-          </IconButton>
-
-          {/* Logo y nombre fuera del menú: se ven siempre, aunque el menú esté oculto. */}
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-            <BrandLogo size={32} />
-            <Typography
-              variant="subtitle1"
-              noWrap
-              sx={{ fontWeight: 700, display: { xs: 'none', sm: 'block' } }}
+          <Box>
+            <List
+              id="app-sidebar"
+              component="nav"
+              aria-label={t('layout.mainNav')}
+              sx={{ px: 1.5 }}
             >
-              {t('brand.name')}
-            </Typography>
-          </Stack>
+              {visibleModules.map((entry) => {
+                if (!isNavGroup(entry)) {
+                  return <NavRow key={entry.path} module={entry} t={t} />
+                }
 
-          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-            <Typography variant="h6" noWrap>
-              {header.title}
-            </Typography>
-            {header.description && (
-              <Typography variant="body2" color="text.secondary" noWrap>
-                {header.description}
-              </Typography>
-            )}
+                const children = entry.children.filter(
+                  (child) => !child.requiredRole || child.requiredRole === user?.role,
+                )
+
+                const open = isGroupOpen(entry)
+                const groupId = `nav-grupo-${entry.id}`
+
+                return (
+                  <Box key={entry.id}>
+                    {/* Toda la fila es el control: no navega, solo abre y cierra.
+                        Sin `component={NavLink}` queda como ButtonBase, es decir
+                        role="button" y tabIndex 0, que responde a Enter y Espacio.
+                        Un enlace estaría mal: no lleva a ninguna parte, y se
+                        anunciaría como enlace e invitaría a abrirlo en otra
+                        pestaña. */}
+                    <ListItemButton
+                      onClick={() => toggleGroup(entry)}
+                      aria-expanded={open}
+                      aria-controls={groupId}
+                      sx={{
+                        borderRadius: 2,
+                        mb: 0.5,
+                        color: sidebar.textMuted,
+                        '@media (hover: hover) and (pointer: fine)': {
+                          '&:hover': {
+                            bgcolor: sidebar.hoverBg,
+                            color: sidebar.text,
+                          },
+                        },
+                      }}
+                    >
+                      <ListItemIcon sx={{ color: 'inherit', minWidth: 36 }}>
+                        <entry.icon fontSize="small" />
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={t(entry.label)}
+                        slotProps={{
+                          primary: { sx: { fontSize: 14, fontWeight: 600 } },
+                        }}
+                      />
+                      {open ? (
+                        <ExpandLessIcon fontSize="small" />
+                      ) : (
+                        <ExpandMoreIcon fontSize="small" />
+                      )}
+                    </ListItemButton>
+                    <Collapse in={open} unmountOnExit>
+                      <List id={groupId} disablePadding sx={{ pl: 2.5 }}>
+                        {children.map((child) => (
+                          <NavRow key={child.path} module={child} nested t={t} />
+                        ))}
+                      </List>
+                    </Collapse>
+                  </Box>
+                )
+              })}
+            </List>
           </Box>
-
-          <Stack
-            direction="row"
-            spacing={0.5}
-            sx={{ alignItems: 'center', display: { xs: 'none', sm: 'flex' } }}
-          >
-            <CalendarTodayOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">
-              {today}
-            </Typography>
-          </Stack>
-
-          <NotificationsBell />
-
-          {/* Usuario y cierre de sesión fuera del menú: siempre a mano. */}
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-            <Avatar sx={{ width: 32, height: 32, fontSize: 14, fontWeight: 600 }}>
-              {user?.name.charAt(0)}
-            </Avatar>
-            <Stack spacing={0} sx={{ minWidth: 0, display: { xs: 'none', lg: 'flex' } }}>
-              <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
-                {user?.name}
-              </Typography>
-              <Typography variant="caption" noWrap color="text.secondary">
-                {user?.roleLabel}
-              </Typography>
-            </Stack>
-            <IconButton onClick={handleLogout} aria-label={t('action.signOut')} edge="end">
-              <LogoutIcon fontSize="small" />
-            </IconButton>
-          </Stack>
-        </Toolbar>
+        </Box>
 
         {/* El landmark principal de la aplicación, y el destino del enlace de
             salto. `scrollMarginTop` deja aire por debajo de la barra superior
@@ -440,8 +453,10 @@ function AppLayoutInner() {
           id="contenido"
           aria-label={t('layout.mainContent')}
           sx={{
+            flexGrow: 1,
+            minWidth: 0,
             p: { xs: 2, md: 3 },
-            scrollMarginTop: 16,
+            scrollMarginTop: BAR_HEIGHT + 16,
             pr: {
               xs: 'calc(16px + env(safe-area-inset-right))',
               md: 'calc(24px + env(safe-area-inset-right))',
