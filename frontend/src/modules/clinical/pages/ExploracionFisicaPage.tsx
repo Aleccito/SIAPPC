@@ -5,9 +5,12 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
+  Paper,
   Stack,
   Tab,
   Tabs,
+  Typography,
 } from '@mui/material'
 import { LoadingBar } from '../../../shared/LoadingBar'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
@@ -25,6 +28,9 @@ import { usePageHeader } from '../../../app/pageHeader'
 import { getExploracion, saveExploracion, dtoAFormulario } from '../api/exploracionApi'
 import { PatientRecordHeader } from '../components/PatientRecordHeader'
 import { useLanguage } from '../../../shared/i18n/useLanguage'
+import type { StringKey } from '../../../shared/i18n/dictionary'
+import { listSoapNotes } from '../api/clinicalApi'
+import { soapTexto } from '../soapTexto'
 
 // Exploración Física — pestaña «Historia Clínica» del expediente del paciente.
 //
@@ -51,7 +57,7 @@ import { useLanguage } from '../../../shared/i18n/useLanguage'
 
 
 export function ExploracionFisicaPage() {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
   const { patientId = '' } = useParams()
 
   const [tab, setTab] = useState('history')
@@ -95,6 +101,13 @@ export function ExploracionFisicaPage() {
     // Telemetría en vivo, no una foto del expediente: mismo refresco que la
     // central de monitoreo.
     refetchInterval: 5000,
+  })
+
+  // Notas SOAP del paciente, solo lectura: se escriben y firman en Expediente.
+  const soap = useQuery({
+    queryKey: ['soapNotes', patientId],
+    queryFn: () => listSoapNotes(patientId),
+    enabled: patientId !== '' && tab === 'soap',
   })
 
   const queryClient = useQueryClient()
@@ -161,10 +174,47 @@ export function ExploracionFisicaPage() {
         ))}
       </Tabs>
 
-      {/* Solo «Notas SOAP» y «Documentos» siguen sin contenido: las notas viven
-          en la pantalla de Expediente, y de documentos no hay ni tabla. */}
-      {(tab === 'soap' || tab === 'documents') && (
-        <Alert severity="info">{t(K.tabPending)}</Alert>
+      {/* De documentos todavía no hay ni tabla. */}
+      {tab === 'documents' && <Alert severity="info">{t(K.tabPending)}</Alert>}
+
+      {tab === 'soap' && patientId !== '' && (
+        <Stack spacing={2}>
+          <Box>
+            <Button
+              variant="contained"
+              component={RouterLink}
+              to={`/expediente?patientId=${encodeURIComponent(patientId)}`}
+            >
+              {t('soap.new')}
+            </Button>
+          </Box>
+          <LoadingBar loading={soap.isPending} />
+          {soap.isError && <Alert severity="error">{t('clinical.error')}</Alert>}
+          {soap.data?.length === 0 && <Alert severity="info">{t('soap.empty')}</Alert>}
+          {soap.data?.map((note) => (
+            <Paper key={note.id} sx={{ p: 2.5 }}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5, mb: 1 }}
+              >
+                <Typography variant="subtitle2" sx={{ flexGrow: 1 }}>
+                  {note.authorName} · {new Date(note.at).toLocaleString(locale)}
+                </Typography>
+                {note.parentId && <Chip size="small" variant="outlined" label={t('soap.addendum')} />}
+                <Chip
+                  size="small"
+                  color={note.status === 'firmada' ? 'success' : 'warning'}
+                  variant={note.status === 'firmada' ? 'filled' : 'outlined'}
+                  label={t(`soap.${note.status}` as StringKey)}
+                />
+              </Stack>
+              <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
+                {soapTexto(note)}
+              </Typography>
+            </Paper>
+          ))}
+        </Stack>
       )}
 
       {/* El resumen lee el MISMO formulario que la pestaña de captura, así que
