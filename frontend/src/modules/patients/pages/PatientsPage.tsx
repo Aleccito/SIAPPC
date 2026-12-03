@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Avatar,
   Box,
@@ -157,10 +157,10 @@ export function PatientsPage() {
   //
   // Los diálogos NO: cuál está abierto es estado efímero, y una dirección que
   // reabre un formulario a medio rellenar no es lo que nadie espera al pegarla.
-  const [unit, setUnit] = useQueryParam('unidad', 'all')
-  const [stateParam, setState] = useQueryParam('estado', 'all')
-  const [rangeParam, setRange] = useQueryParam('desde', 'any')
-  const [term, setTerm] = useQueryParam('q', '')
+  const [unit] = useQueryParam('unidad', 'all')
+  const [stateParam] = useQueryParam('estado', 'all')
+  const [rangeParam] = useQueryParam('desde', 'any')
+  const [term] = useQueryParam('q', '')
   const [pageParam, setPageParam] = useQueryParam('pagina', '1')
   const [formOpen, setFormOpen] = useState(false)
 
@@ -249,10 +249,23 @@ export function PatientsPage() {
   // Las dos escrituras caen sobre la misma URL y no se pisan: `useQueryParam`
   // actualiza en forma funcional, así que la segunda parte del estado que dejó
   // la primera.
-  function resetPage<T>(set: (value: T) => void) {
-    return (value: T) => {
-      set(value)
-      setPage(0)
+  // Cambiar un filtro vuelve a la primera página, en UNA sola escritura de la
+  // URL. Con dos llamadas seguidas (el filtro y luego la página), la segunda
+  // parte de los parámetros de antes del render y pisa a la primera: el filtro
+  // elegido se perdía al instante.
+  const [, setParams] = useSearchParams()
+  function resetPage(key: string, fallback: string) {
+    return (value: string) => {
+      setParams(
+        (current) => {
+          const copy = new URLSearchParams(current)
+          if (value === fallback) copy.delete(key)
+          else copy.set(key, value)
+          copy.delete('pagina')
+          return copy
+        },
+        { replace: true },
+      )
     }
   }
 
@@ -273,7 +286,7 @@ export function PatientsPage() {
             size="small"
             label={t('patients.filter.unit')}
             value={unit}
-            onChange={(event) => resetPage(setUnit)(event.target.value)}
+            onChange={(event) => resetPage('unidad', 'all')(event.target.value)}
             sx={{ minWidth: 180 }}
           >
             <MenuItem value="all">{t('patients.filter.allUnits')}</MenuItem>
@@ -289,7 +302,7 @@ export function PatientsPage() {
             size="small"
             label={t('patients.filter.state')}
             value={state}
-            onChange={(event) => resetPage(setState)(event.target.value as ClinicalState | 'all')}
+            onChange={(event) => resetPage('estado', 'all')(event.target.value as ClinicalState | 'all')}
             sx={{ minWidth: 180 }}
           >
             <MenuItem value="all">{t('patients.filter.allStates')}</MenuItem>
@@ -305,7 +318,7 @@ export function PatientsPage() {
             size="small"
             label={t('patients.filter.admitted')}
             value={range}
-            onChange={(event) => resetPage(setRange)(event.target.value as DateRange)}
+            onChange={(event) => resetPage('desde', 'any')(event.target.value as DateRange)}
             sx={{ minWidth: 200 }}
           >
             {DATE_RANGES.map((option) => (
@@ -414,7 +427,7 @@ export function PatientsPage() {
               size="small"
               type="search"
               value={term}
-              onChange={(event) => resetPage(setTerm)(event.target.value)}
+              onChange={(event) => resetPage('q', '')(event.target.value)}
               placeholder={t('patients.search')}
               aria-label={t('patients.search')}
               // Un buscador no es una credencial: sin esto el gestor de
