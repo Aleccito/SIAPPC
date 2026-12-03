@@ -67,6 +67,7 @@ const ENTITY_COLOR: Record<string, 'primary' | 'success' | 'warning'> = {
   paciente: 'success',
   rol: 'warning',
   rol_permiso: 'warning',
+  consulta_ia: 'success',
 }
 
 // Etiqueta tenue: fondo al 10 % del color y texto en su tono oscuro, que sobre
