@@ -13,6 +13,7 @@ import {
   Stack,
   Toolbar,
   Typography,
+  alpha,
   useMediaQuery,
 } from '@mui/material'
 import type { Theme } from '@mui/material'
@@ -21,6 +22,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MenuIcon from '@mui/icons-material/Menu'
+import MenuOpenIcon from '@mui/icons-material/MenuOpen'
 import { useAuth } from '../modules/auth/useAuth'
 import { NotificationsBell } from '../modules/notifications/components/NotificationsBell'
 import { BrandLogo } from '../shared/BrandLogo'
@@ -194,6 +196,15 @@ function AppLayoutInner() {
   const visibleModules = modules.filter(
     (entry) => !entry.requiredRole || entry.requiredRole === user?.role,
   )
+  // Módulo actual: la entrada del menú con la ruta más larga que encaja.
+  const ActiveIcon = visibleModules
+    .flatMap((entry) => (isNavGroup(entry) ? entry.children : [entry]))
+    .filter((m) =>
+      m.path === '/' ? pathname === '/' : pathname === m.path || pathname.startsWith(`${m.path}/`),
+    )
+    .reduce<AppModule | null>((best, m) => (!best || m.path.length > best.path.length ? m : best), null)
+    ?.icon
+
   const today = new Date().toLocaleDateString(locale, {
     day: 'numeric',
     month: 'short',
@@ -267,25 +278,83 @@ function AppLayoutInner() {
             sobre «Pacientes»—. */}
         {/* Logo y nombre primero y fijos: abrir el menú no los mueve, solo
             despliega las opciones debajo. */}
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-          <BrandLogo size={32} />
-          <Typography
-            variant="subtitle1"
-            noWrap
-            sx={{ fontWeight: 700, display: { xs: 'none', sm: 'block' } }}
-          >
-            {t('brand.name')}
-          </Typography>
-        </Stack>
+        {/* Logo, nombre y botón del menú forman un solo bloque: el botón
+            controla el panel que sale justo debajo de ese bloque. */}
+        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexShrink: 0 }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <BrandLogo size={32} />
+            <Typography
+              variant="subtitle1"
+              noWrap
+              sx={{ fontWeight: 700, display: { xs: 'none', sm: 'block' } }}
+            >
+              {t('brand.name')}
+            </Typography>
+          </Stack>
 
-        <IconButton
-          onClick={toggleSidebar}
-          aria-label={t('layout.toggleNav')}
-          aria-expanded={sidebarVisible}
-          aria-controls="app-sidebar"
-        >
-          <MenuIcon />
-        </IconButton>
+          <Box
+            aria-hidden
+            sx={{ width: '1px', height: 28, bgcolor: 'divider', flexShrink: 0 }}
+          />
+
+          <IconButton
+            onClick={toggleSidebar}
+            aria-label={t('layout.toggleNav')}
+            aria-expanded={sidebarVisible}
+            aria-controls="app-sidebar"
+            sx={{
+              width: { xs: 44, md: 36 },
+              height: { xs: 44, md: 36 },
+              borderRadius: 2,
+              color: 'primary.main',
+              bgcolor: (theme) => alpha(theme.palette.primary.main, sidebarVisible ? 0.16 : 0.08),
+              transition: 'background-color 150ms ease',
+              '@media (hover: hover) and (pointer: fine)': {
+                '&:hover': {
+                  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.2),
+                },
+              },
+              '&.Mui-focusVisible': {
+                outline: 2,
+                outlineColor: 'primary.main',
+                outlineOffset: 2,
+              },
+              '& svg': {
+                transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+              },
+              '&:active svg': { transform: 'scale(0.9)' },
+              '@media (prefers-reduced-motion: reduce)': {
+                transition: 'none',
+                '& svg': { transition: 'none' },
+              },
+            }}
+          >
+            {/* El icono dice el estado: flecha hacia el panel cuando está
+                abierto (cerrarlo), tres líneas cuando está cerrado. */}
+            {sidebarVisible ? <MenuOpenIcon fontSize="small" /> : <MenuIcon fontSize="small" />}
+          </IconButton>
+
+          {/* Con el menú cerrado, el icono del módulo actual sigue diciendo
+              dónde estás sin tener que abrirlo. */}
+          {!sidebarVisible && ActiveIcon ? (
+            <Box
+              aria-hidden
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 28,
+                height: 28,
+                borderRadius: '50%',
+                color: 'primary.main',
+                border: 1,
+                borderColor: (theme) => alpha(theme.palette.primary.main, 0.3),
+              }}
+            >
+              <ActiveIcon sx={{ fontSize: 16 }} />
+            </Box>
+          ) : null}
+        </Stack>
 
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
           <Typography variant="h6" noWrap>
