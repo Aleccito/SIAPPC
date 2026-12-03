@@ -19,6 +19,7 @@ import {
   TableHead,
   TableRow,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { LoadingBar } from '../../../shared/LoadingBar'
@@ -27,6 +28,7 @@ import BedOutlinedIcon from '@mui/icons-material/BedOutlined'
 import EventAvailableOutlinedIcon from '@mui/icons-material/EventAvailableOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined'
 import PersonAddAltOutlinedIcon from '@mui/icons-material/PersonAddAltOutlined'
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
@@ -577,9 +579,18 @@ function PatientRow({
             {initialsOf(patient.name)}
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+            {/* El nombre lleva directo al expediente: un clic, sin abrir el menú. */}
+            <Link
+              component={RouterLink}
+              to={`/expediente?patientId=${patient.id}`}
+              variant="body2"
+              underline="hover"
+              color="text.primary"
+              noWrap
+              sx={{ fontWeight: 600, display: 'block' }}
+            >
               {patient.name}
-            </Typography>
+            </Link>
             <Typography variant="caption" color="text.secondary" noWrap>
               {identity}
             </Typography>
@@ -629,7 +640,17 @@ function PatientRow({
         )}
       </TableCell>
 
-      <TableCell padding="checkbox">
+      <TableCell padding="checkbox" sx={{ whiteSpace: 'nowrap' }}>
+        <Tooltip title={t('patients.action.view')}>
+          <IconButton
+            size="small"
+            component={RouterLink}
+            to={`/expediente?patientId=${patient.id}`}
+            aria-label={t('patients.action.view')}
+          >
+            <VisibilityOutlinedIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
         <IconButton
           size="small"
           aria-label={t('patients.rowMenu')}

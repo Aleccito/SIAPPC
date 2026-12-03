@@ -629,6 +629,7 @@ const es = {
   'patients.prev': 'Anterior',
   'patients.next': 'Siguiente',
   'patients.rowMenu': 'Acciones del paciente',
+  'patients.action.view': 'Ver paciente',
   'patients.action.monitor': 'Ver monitor de cama',
   'patients.action.record': 'Abrir expediente',
 
