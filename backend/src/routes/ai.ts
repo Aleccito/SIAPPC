@@ -24,6 +24,30 @@ import { estadoPaciente, haceTexto } from "../services/aiParse.ts";
 import { detectarDatosFijos, lineasDatosFijos, type DatoFijo } from "../services/aiDatosFijos.ts";
 import { anonimizarTodo } from "../services/aiPrivacidad.ts";
 import { env } from "../env.ts";
+import { recordAudit } from "../lib/audit.ts";
+
+// Bitácora de cada consulta a la IA: quién, sobre qué paciente, de qué tipo,
+// cuánto tardó y si falló. Va a `auditoria` (entidad "consulta_ia") para verla
+// en la pantalla de Bitácora con sus filtros. Nunca guarda la pregunta ni la
+// respuesta: pueden traer datos clínicos o nombres.
+type ResultadoIA = "ok" | "error" | "cancelada";
+async function bitacoraIA(
+  req: { user: { sub: string | number }; log: { error: (o: object, m: string) => void } },
+  e: { patientId: number; tipo: string; resultado: ResultadoIA; inicio: number; error?: string },
+): Promise<void> {
+  const partes = [`tipo=${e.tipo}`, `resultado=${e.resultado}`, `duracion=${Date.now() - e.inicio}ms`];
+  if (e.error) partes.push(`error=${e.error}`);
+  try {
+    await recordAudit(prisma, {
+      actorId: req.user.sub, entidad: "consulta_ia", registroId: e.patientId, accion: "INSERT", observacion: partes.join(", "),
+    });
+  } catch (err: unknown) {
+    // Una consulta no cambia datos: si la bitácora falla no se le quita la respuesta al médico, pero queda en el log.
+    req.log.error({ reason: err instanceof Error ? err.message : "desconocido" }, "bitacora consulta_ia: no se pudo registrar");
+  }
+}
+
+const motivo = (err: unknown) => (err instanceof Error ? `${err.name}: ${err.message.slice(0, 200)}` : "desconocido");
 
 const salidaTexto = new StringOutputParser();
 
@@ -163,9 +187,11 @@ export default async function aiRoutes(app: FastifyInstance) {
     "/ai/assist",
     { preHandler: medico, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (req) => {
+      const inicio = Date.now();
       const { input, tipo, soloFicha, encabezado, mensajes } = await prepararConsulta(req.body, req.hospitalId);
       if (soloFicha) {
         req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo: "ficha" }, "ai_assist");
+        await bitacoraIA(req, { patientId: input.patientId, tipo: "ficha", resultado: "ok", inicio });
         return { model: env.llm.model, tipo: "dato", answer: encabezado.trimEnd(), disclaimer: DISCLAIMER };
       }
 
@@ -177,12 +203,14 @@ export default async function aiRoutes(app: FastifyInstance) {
       } catch (err: unknown) {
         // Sin contenido clínico en el log: solo el tipo de error.
         req.log.error({ reason: err instanceof Error ? err.name : "desconocido" }, "ai_assist: LLM no disponible");
+        await bitacoraIA(req, { patientId: input.patientId, tipo, resultado: "error", inicio, error: motivo(err) });
         throw llmNoDisponible();
       } finally {
         terminar();
       }
 
       req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo }, "ai_assist");
+      await bitacoraIA(req, { patientId: input.patientId, tipo, resultado: "ok", inicio });
 
       return {
         model: env.llm.model,
@@ -209,6 +237,7 @@ export default async function aiRoutes(app: FastifyInstance) {
     "/ai/assist/stream",
     { preHandler: medico, config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (req, reply) => {
+      const inicio = Date.now();
       const { input, tipo, soloFicha, encabezado, mensajes } = await prepararConsulta(req.body, req.hospitalId);
 
       // Si el médico cierra la pestaña se corta también la generación: el LLM
@@ -229,6 +258,7 @@ export default async function aiRoutes(app: FastifyInstance) {
         reply.raw.write(marco("fin", {}));
         reply.raw.end();
         req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo: "ficha" }, "ai_assist_stream");
+        await bitacoraIA(req, { patientId: input.patientId, tipo: "ficha", resultado: "ok", inicio });
         return reply;
       }
 
@@ -240,10 +270,15 @@ export default async function aiRoutes(app: FastifyInstance) {
         }
         reply.raw.write(marco("fin", {}));
         req.log.info({ userId: req.user.sub, patientId: input.patientId, tipo }, "ai_assist_stream");
+        await bitacoraIA(req, { patientId: input.patientId, tipo, resultado: "ok", inicio });
       } catch (err: unknown) {
-        if (!control.signal.aborted) {
+        if (control.signal.aborted) {
+          // El médico detuvo la respuesta o cerró la pestaña.
+          await bitacoraIA(req, { patientId: input.patientId, tipo, resultado: "cancelada", inicio });
+        } else {
           req.log.error({ reason: err instanceof Error ? err.name : "desconocido" }, "ai_assist_stream: LLM no disponible");
           reply.raw.write(marco("error", { error: llmNoDisponible().message }));
+          await bitacoraIA(req, { patientId: input.patientId, tipo, resultado: "error", inicio, error: motivo(err) });
         }
       } finally {
         terminar();
@@ -271,15 +306,18 @@ export default async function aiRoutes(app: FastifyInstance) {
       const { patientId } = parseOr400(z.object({ patientId: z.coerce.number().int().positive() }), req.params);
       const existe = await prisma.paciente.count({ where: { paciente_id: patientId, hospital_id: req.hospitalId } });
       if (!existe) throw notFound("Paciente no encontrado");
+      const inicio = Date.now();
       // Lo pide el médico: tiene prioridad sobre el análisis automático.
       const terminar = prioridad.empieza();
       try {
         const analysis = await generarAnalisisIA(patientId, req.hospitalId);
         req.log.info({ userId: req.user.sub, patientId }, "ai_ideas");
+        await bitacoraIA(req, { patientId, tipo: "ideas", resultado: "ok", inicio });
         return { analysis, disclaimer: DISCLAIMER };
       } catch (err: unknown) {
         // El mensaje del error (timeout, conexión, "JSON inválido") no lleva datos del paciente.
-        req.log.error({ patientId, reason: err instanceof Error ? `${err.name}: ${err.message.slice(0, 200)}` : "desconocido" }, "ai_ideas: falló");
+        req.log.error({ patientId, reason: motivo(err) }, "ai_ideas: falló");
+        await bitacoraIA(req, { patientId, tipo: "ideas", resultado: "error", inicio, error: motivo(err) });
         throw llmNoDisponible();
       } finally {
         terminar();

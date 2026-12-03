@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [dev, main]
-  pull_request:
+# Sin `pull_request`: el CI corre una sola vez, al unir el PR (push a dev/main).
 
 # Un push nuevo sobre la misma rama cancela la corrida anterior: sin esto, diez
 # commits seguidos dejan diez corridas compitiendo por los runners y la última

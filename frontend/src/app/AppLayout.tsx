@@ -12,7 +12,6 @@ import {
   ListItemText,
   Stack,
   Toolbar,
-  Tooltip,
   Typography,
   useMediaQuery,
 } from '@mui/material'
@@ -62,74 +61,57 @@ function hasNavDescendant(path: string): boolean {
 // que luego se separan.
 function NavRow({
   module,
-  collapsed = false,
   nested = false,
   t,
 }: {
   module: AppModule
-  collapsed?: boolean
   nested?: boolean
   t: (key: StringKey) => string
 }) {
   return (
-    // Plegada, el icono es lo único que queda: el tooltip es lo que impide
-    // tener que adivinar qué es cada uno. Desplegada estorba, así que se
-    // desactiva con `disableHoverListener`.
-    <Tooltip
-      title={t(module.label)}
-      placement="right"
-      disableHoverListener={!collapsed}
-      disableFocusListener={!collapsed}
-      disableTouchListener={!collapsed}
-    >
-      <ListItemButton
-        component={NavLink}
-        to={module.path}
-        // `end` exige coincidencia exacta. Hace falta cuando otra entrada del
-        // menú cuelga de esta ruta: `/reports` es prefijo de
-        // `/reports/permissions`, y sin esto "Listado" se marcaba activo a la
-        // vez que "Permisos". La raíz lo lleva siempre, o quedaría activa en
-        // todas las pantallas.
-        //
-        // No se pone a ciegas en todas: `/admin/roles` tiene que seguir activo
-        // dentro de `/admin/roles/:id/permissions`, que es una ruta de detalle
-        // y no una entrada del menú.
-        end={module.path === '/' || hasNavDescendant(module.path)}
-        sx={{
-          borderRadius: 2,
-          mb: 0.5,
-          color: sidebar.textMuted,
-          justifyContent: collapsed ? 'center' : undefined,
-          px: collapsed ? 1 : undefined,
-          // El hover solo se aplica con ratón: en táctil el navegador lo dispara
-          // al tocar y se queda pegado hasta que se toca otra cosa.
+    <ListItemButton
+      component={NavLink}
+      to={module.path}
+      // `end` exige coincidencia exacta. Hace falta cuando otra entrada del
+      // menú cuelga de esta ruta: `/reports` es prefijo de
+      // `/reports/permissions`, y sin esto "Listado" se marcaba activo a la
+      // vez que "Permisos". La raíz lo lleva siempre, o quedaría activa en
+      // todas las pantallas.
+      //
+      // No se pone a ciegas en todas: `/admin/roles` tiene que seguir activo
+      // dentro de `/admin/roles/:id/permissions`, que es una ruta de detalle
+      // y no una entrada del menú.
+      end={module.path === '/' || hasNavDescendant(module.path)}
+      sx={{
+        borderRadius: 2,
+        mb: 0.5,
+        color: sidebar.textMuted,
+        // El hover solo se aplica con ratón: en táctil el navegador lo dispara
+        // al tocar y se queda pegado hasta que se toca otra cosa.
+        '@media (hover: hover) and (pointer: fine)': {
+          '&:hover': { bgcolor: sidebar.hoverBg, color: sidebar.text },
+        },
+        '&.active': {
+          bgcolor: sidebar.activeBg,
+          color: '#ffffff',
           '@media (hover: hover) and (pointer: fine)': {
-            '&:hover': { bgcolor: sidebar.hoverBg, color: sidebar.text },
+            '&:hover': { bgcolor: sidebar.activeBg },
           },
-          '&.active': {
-            bgcolor: sidebar.activeBg,
-            color: '#ffffff',
-            '@media (hover: hover) and (pointer: fine)': {
-              '&:hover': { bgcolor: sidebar.activeBg },
-            },
-          },
-        }}
-      >
-        <ListItemIcon sx={{ color: 'inherit', minWidth: collapsed ? 0 : nested ? 30 : 36 }}>
-          {/* El hijo lleva el icono más pequeño: la sangría sola no basta para
+        },
+      }}
+    >
+      <ListItemIcon sx={{ color: 'inherit', minWidth: nested ? 30 : 36 }}>
+        {/* El hijo lleva el icono más pequeño: la sangría sola no basta para
               leer la jerarquía de un vistazo. */}
-          <module.icon fontSize={nested ? 'inherit' : 'small'} />
-        </ListItemIcon>
-        {!collapsed && (
-          <ListItemText
-            primary={t(module.label)}
-            slotProps={{
-              primary: { sx: { fontSize: nested ? 13 : 14, fontWeight: 600 } },
-            }}
-          />
-        )}
-      </ListItemButton>
-    </Tooltip>
+        <module.icon fontSize={nested ? 'inherit' : 'small'} />
+      </ListItemIcon>
+      <ListItemText
+        primary={t(module.label)}
+        slotProps={{
+          primary: { sx: { fontSize: nested ? 13 : 14, fontWeight: 600 } },
+        }}
+      />
+    </ListItemButton>
   )
 }
 
@@ -140,34 +122,31 @@ function AppLayoutInner() {
   const { pathname } = useLocation()
   const header = usePageHeaderValue()
 
-  // Se recuerda entre recargas, como el idioma: si alguien trabaja con la barra
-  // plegada, no quiere volver a plegarla en cada visita.
-  const [storedCollapsed, setCollapsed] = useState(
-    () => localStorage.getItem(COLLAPSED_KEY) === 'true',
-  )
+  // En computadora, ocultar el menú le da todo el ancho al contenido. Se
+  // recuerda entre recargas: quien trabaja sin menú no quiere ocultarlo en
+  // cada visita.
+  const [storedHidden, setHidden] = useState(() => localStorage.getItem(COLLAPSED_KEY) === 'true')
 
-  // En teléfono y tablet vertical la barra abierta (240 px) dejaba el contenido
-  // en un tercio de la pantalla. Ahí se queda plegada y, al abrirla, flota
-  // encima del contenido como un menú temporal que se cierra al navegar.
+  // En teléfono y tablet vertical el menú no ocupa espacio: está oculto y solo
+  // aparece con el botón de las tres líneas, flotando encima del contenido.
+  // Se cierra al tocar fuera o al navegar.
   const isMobile = useMediaQuery((theme: Theme) => theme.breakpoints.down('md'))
   // Se guarda la ruta en la que se abrió: al navegar deja de coincidir y el
   // menú se cierra solo.
   const [mobileOpenAt, setMobileOpenAt] = useState<string | null>(null)
   const mobileOpen = isMobile && mobileOpenAt === pathname
-  const collapsed = isMobile ? !mobileOpen : storedCollapsed
+  const sidebarVisible = isMobile ? mobileOpen : !storedHidden
 
   function toggleSidebar() {
     if (isMobile) {
       setMobileOpenAt(mobileOpen ? null : pathname)
       return
     }
-    setCollapsed((value) => {
+    setHidden((value) => {
       localStorage.setItem(COLLAPSED_KEY, String(!value))
       return !value
     })
   }
-
-  const width = collapsed ? sidebar.collapsedWidth : sidebar.width
 
   // Grupos abiertos o cerrados a mano. Sin entrada aquí, un grupo se muestra
   // abierto si la pantalla actual es uno de sus hijos.
@@ -224,7 +203,13 @@ function AppLayoutInner() {
   }
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100dvh', bgcolor: 'background.default' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        minHeight: '100dvh',
+        bgcolor: 'background.default',
+      }}
+    >
       {/* Primer elemento tabulable de la página, e invisible hasta que recibe el
           foco. Sin él, llegar al contenido con el teclado obliga a recorrer las
           quince entradas del menú EN CADA PANTALLA: el menú es idéntico en
@@ -266,19 +251,15 @@ function AppLayoutInner() {
           `position: sticky` + `height: 100dvh` conservan lo único que aportaba
           el Drawer: que la barra se quede fija mientras el contenido baja. */}
       {mobileOpen && (
-        <>
-          {/* Guarda el hueco de la barra plegada para que el contenido no salte. */}
-          <Box sx={{ width: sidebar.collapsedWidth, flexShrink: 0 }} />
-          <Backdrop
-            open
-            onClick={() => setMobileOpenAt(null)}
-            sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
-          />
-        </>
+        <Backdrop
+          open
+          onClick={() => setMobileOpenAt(null)}
+          sx={{ zIndex: (theme) => theme.zIndex.drawer - 1 }}
+        />
       )}
       <Box
         component="aside"
-        style={{ width }}
+        style={{ width: sidebar.width }}
         sx={{
           flexShrink: 0,
           alignSelf: 'flex-start',
@@ -287,7 +268,8 @@ function AppLayoutInner() {
           zIndex: mobileOpen ? (theme) => theme.zIndex.drawer : undefined,
           top: 0,
           height: '100dvh',
-          display: 'flex',
+          // Oculto con `display: none`: así tampoco recibe el foco del teclado.
+          display: sidebarVisible ? 'flex' : 'none',
           flexDirection: 'column',
           justifyContent: 'space-between',
           bgcolor: sidebar.bg,
@@ -302,64 +284,41 @@ function AppLayoutInner() {
           // debajo del sistema sin esto.
           pl: 'env(safe-area-inset-left)',
           pb: 'env(safe-area-inset-bottom)',
-          transition: 'width 180ms cubic-bezier(0.23, 1, 0.32, 1)',
-          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
       >
         <Box>
-          <Stack
-            direction="row"
-            spacing={1.5}
-            sx={{ alignItems: 'center', p: 2, justifyContent: collapsed ? 'center' : undefined }}
-          >
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', p: 2 }}>
             <BrandLogo size={36} variant="onBlue" />
-            {!collapsed && (
-              <Stack spacing={0}>
-                <Typography variant="subtitle1" noWrap sx={{ lineHeight: 1.2, fontWeight: 700 }}>
-                  {t('brand.name')}
+            <Stack spacing={0}>
+              <Typography variant="subtitle1" noWrap sx={{ lineHeight: 1.2, fontWeight: 700 }}>
+                {t('brand.name')}
+              </Typography>
+              {user && (
+                <Typography
+                  variant="caption"
+                  noWrap
+                  sx={{
+                    color: sidebar.textMuted,
+                    letterSpacing: '0.08em',
+                    lineHeight: 1.2,
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {user.roleLabel}
                 </Typography>
-                {user && (
-                  <Typography
-                    variant="caption"
-                    noWrap
-                    sx={{
-                      color: sidebar.textMuted,
-                      letterSpacing: '0.08em',
-                      lineHeight: 1.2,
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {user.roleLabel}
-                  </Typography>
-                )}
-              </Stack>
-            )}
+              )}
+            </Stack>
           </Stack>
 
-          <List
-            id="app-sidebar"
-            component="nav"
-            aria-label={t('layout.mainNav')}
-            sx={{ px: 1.5 }}
-          >
+          <List id="app-sidebar" component="nav" aria-label={t('layout.mainNav')} sx={{ px: 1.5 }}>
             {visibleModules.map((entry) => {
               if (!isNavGroup(entry)) {
-                return <NavRow key={entry.path} module={entry} collapsed={collapsed} t={t} />
+                return <NavRow key={entry.path} module={entry} t={t} />
               }
 
               const children = entry.children.filter(
                 (child) => !child.requiredRole || child.requiredRole === user?.role,
               )
-
-              // Plegada la barra, los hijos se dibujan como filas sueltas y la
-              // cabecera desaparece: no hay sitio para sangrar ni para un
-              // desplegable, y una cabecera que solo abre un grupo invisible no
-              // haría nada. Así ninguna pantalla queda inalcanzable.
-              if (collapsed) {
-                return children.map((child) => (
-                  <NavRow key={child.path} module={child} collapsed t={t} />
-                ))
-              }
 
               const open = isGroupOpen(entry)
               const groupId = `nav-grupo-${entry.id}`
@@ -381,7 +340,10 @@ function AppLayoutInner() {
                       mb: 0.5,
                       color: sidebar.textMuted,
                       '@media (hover: hover) and (pointer: fine)': {
-                        '&:hover': { bgcolor: sidebar.hoverBg, color: sidebar.text },
+                        '&:hover': {
+                          bgcolor: sidebar.hoverBg,
+                          color: sidebar.text,
+                        },
                       },
                     }}
                   >
@@ -390,7 +352,9 @@ function AppLayoutInner() {
                     </ListItemIcon>
                     <ListItemText
                       primary={t(entry.label)}
-                      slotProps={{ primary: { sx: { fontSize: 14, fontWeight: 600 } } }}
+                      slotProps={{
+                        primary: { sx: { fontSize: 14, fontWeight: 600 } },
+                      }}
                     />
                     {open ? (
                       <ExpandLessIcon fontSize="small" />
@@ -412,7 +376,7 @@ function AppLayoutInner() {
         </Box>
 
         <Stack
-          direction={collapsed ? 'column' : 'row'}
+          direction="row"
           spacing={1.5}
           sx={{
             alignItems: 'center',
@@ -432,34 +396,26 @@ function AppLayoutInner() {
           >
             {user?.name.charAt(0)}
           </Avatar>
-          {!collapsed && (
-            <Stack spacing={0} sx={{ flexGrow: 1, minWidth: 0 }}>
-              <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
-                {user?.name}
-              </Typography>
-              <Typography variant="caption" noWrap sx={{ color: sidebar.textMuted }}>
-                {user?.email}
-              </Typography>
-            </Stack>
-          )}
-          <Tooltip
-            title={t('action.signOut')}
-            placement="right"
-            disableHoverListener={!collapsed}
+          <Stack spacing={0} sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+              {user?.name}
+            </Typography>
+            <Typography variant="caption" noWrap sx={{ color: sidebar.textMuted }}>
+              {user?.email}
+            </Typography>
+          </Stack>
+          <IconButton
+            onClick={handleLogout}
+            aria-label={t('action.signOut')}
+            sx={{
+              color: sidebar.textMuted,
+              '@media (hover: hover) and (pointer: fine)': {
+                '&:hover': { color: sidebar.text },
+              },
+            }}
           >
-            <IconButton
-              onClick={handleLogout}
-              aria-label={t('action.signOut')}
-              sx={{
-                color: sidebar.textMuted,
-                '@media (hover: hover) and (pointer: fine)': {
-                  '&:hover': { color: sidebar.text },
-                },
-              }}
-            >
-              <LogoutIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+            <LogoutIcon fontSize="small" />
+          </IconButton>
         </Stack>
       </Box>
 
@@ -481,7 +437,7 @@ function AppLayoutInner() {
           <IconButton
             onClick={toggleSidebar}
             aria-label={t('layout.toggleNav')}
-            aria-expanded={!collapsed}
+            aria-expanded={sidebarVisible}
             aria-controls="app-sidebar"
             edge="start"
           >
