@@ -216,6 +216,29 @@ route('GET', '/sensors/alerts', { perm: ['alertas', 'ver'], delay: 'lista' }, ({
   );
 });
 
+// Misma regla que backend/src/services/atencionAlerta.ts: solo se atiende una Abierta, o una
+// Escalada que el servicio receptor toma como verdadera; el cambio alcanza a todo el grupo.
+route('POST', '/sensors/alerts/:id/atencion', { perm: ['alertas', 'editar'] }, ({ params, body }) => {
+  const todas = db.alertas();
+  const alerta = todas.find((a) => a.id === params.id);
+  if (!alerta) return error(404, `No existe la alerta ${params.id}`);
+  const clasificacion = String(body.clasificacion ?? '');
+  const accion = texto(body.accion) ?? '';
+  const notas = texto(body.notas);
+  if (!['verdadera', 'falsa_alarma', 'artefacto', 'escalada'].includes(clasificacion)) return error(400, 'Clasificación no válida');
+  if (accion.length < 10 || accion.length > 500) return error(400, 'La acción debe tener de 10 a 500 caracteres');
+  if (notas && notas.length > 500) return error(400, 'Las notas admiten hasta 500 caracteres');
+  const anterior = alerta.status;
+  const nuevo =
+    anterior === 'abierta'
+      ? clasificacion === 'verdadera' ? 'reconocida' : clasificacion === 'escalada' ? 'escalada' : 'descartada'
+      : anterior === 'escalada' && clasificacion === 'verdadera' ? 'reconocida' : null;
+  if (!nuevo) return error(409, `Una alerta en estado ${anterior} no se puede atender`);
+  const grupo = todas.filter((a) => a.device === alerta.device && a.variable === alerta.variable && a.severity === alerta.severity && a.status === anterior);
+  for (const a of grupo) (a as { status: string }).status = nuevo;
+  return json(201, { id: `AT-${Date.now()}`, alertId: alerta.id, estadoAnterior: anterior, estado: nuevo, avisos: grupo.length, at: new Date().toISOString() });
+});
+
 // --- Notificaciones ---------------------------------------------------------
 
 route('GET', '/notifications', { perm: ['alertas', 'ver'], delay: 'lista' }, ({ query }) => {

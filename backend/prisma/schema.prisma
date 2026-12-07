@@ -138,6 +138,7 @@ model Usuario {
   historias        HistoriaClinica[]
   notificaciones   Notificacion[]
   auditoria        Auditoria[]
+  atenciones_alerta AlertaAtencion[]
   // Expediente clínico y notas SOAP. Ver el bloque "Expediente clínico" al
   // final del archivo.
   notas_soap        NotaSoap[] @relation("NotaSoapAutor")
@@ -373,6 +374,40 @@ enum EstadoAlerta {
   abierta
   reconocida
   resuelta
+  /// Los tres siguientes salen de la atención (services/atencionAlerta.ts):
+  /// escalada a otro servicio, descartada por falsa alarma o artefacto, y
+  /// vencida por 30 minutos sin aviso nuevo.
+  escalada
+  descartada
+  vencida
+}
+
+enum ClasificacionAtencion {
+  verdadera
+  falsa_alarma
+  artefacto
+  escalada
+}
+
+/// Quién atendió una alerta, cómo la clasificó y qué hizo. Una fila por
+/// atención: una alerta escalada recibe una segunda cuando el servicio receptor
+/// la toma. Se escribe en la misma transacción que el cambio de estado y que la
+/// bitácora.
+model AlertaAtencion {
+  atencion_id   BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  alerta_id     BigInt                @db.UnsignedBigInt
+  usuario_id    Int                   @db.UnsignedInt
+  clasificacion ClasificacionAtencion
+  accion        String                @db.VarChar(500)
+  notas         String?               @db.VarChar(500)
+  fecha_hora    DateTime              @default(now()) @db.DateTime(0)
+
+  alerta  Alerta  @relation(fields: [alerta_id], references: [alerta_id], onDelete: Cascade, onUpdate: Cascade, map: "fk_atencion_alerta")
+  usuario Usuario @relation(fields: [usuario_id], references: [usuario_id], onDelete: Restrict, onUpdate: Cascade, map: "fk_atencion_usuario")
+
+  @@index([alerta_id], map: "ix_atencion_alerta")
+  @@index([usuario_id, fecha_hora], map: "ix_atencion_usuario_fecha")
+  @@map("alerta_atencion")
 }
 
 /// El CHECK `ck_alerta_resolucion` (fecha_resolucion >= fecha_hora) no se puede
@@ -389,6 +424,7 @@ model Alerta {
 
   lectura        Lectura        @relation(fields: [lectura_id], references: [lectura_id], onDelete: Cascade, onUpdate: Cascade, map: "fk_alerta_lectura")
   notificaciones Notificacion[]
+  atenciones     AlertaAtencion[]
 
   @@index([lectura_id], map: "ix_alerta_lectura")
   @@index([estado, severidad, fecha_hora], map: "ix_alerta_estado_sev")

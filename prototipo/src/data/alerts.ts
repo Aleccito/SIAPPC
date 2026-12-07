@@ -1,12 +1,15 @@
 // Alertas que viajan entre pantallas (Centro de Alertas, Dashboard, Resumen del paciente →
-// Confirmación de atención → de vuelta). El backend no tiene "atender una alerta"
-// (docs/CONEXION-BACKEND.md, sección 7, pedido 2): lo atendido viaja en el `state` de la navegación.
+// Confirmación de atención → de vuelta). La atención se guarda en el servidor con
+// POST /sensors/alerts/:id/atencion; lo atendido también viaja en el `state` de la navegación
+// para que la pantalla de origen lo oculte sin esperar a la siguiente consulta.
 import { alertTitle, alertValueText, type AlertGroup } from '../lib/alerts';
 import { fmtAgo, fmtTime } from '../lib/clinical';
 
 export type AlertInfo = {
   /** Identificador del grupo de alertas (`DEMO-DEV-02-spo2-critica`). */
   id: string;
+  /** Id de la alerta más reciente del grupo: la que se atiende en el servidor. */
+  alertId?: string;
   /** Cédula del paciente (para volver a su expediente). */
   cedula?: string;
   patient: string;
@@ -20,6 +23,7 @@ export function alertInfoFrom(group: AlertGroup, patient: { cedula: string; name
   const crit = group.severity === 'critica';
   return {
     id: group.key,
+    alertId: group.latest.id,
     cedula: patient.cedula,
     patient: patient.name,
     bed: patient.bed ? `Cama ${patient.bed}` : 'Sin cama',
@@ -37,5 +41,5 @@ export type AttendedState = { attendedId: string };
 /** Ruta de la pantalla de confirmación. */
 export const CONFIRM_PATH = '/MedAlertasConfirmacionAtencion';
 
-/** Alertas atendidas en esta visita (no hay endpoint para reconocerlas): se ocultan hasta recargar. */
+/** Grupos atendidos en esta visita: se ocultan mientras llega la consulta que ya los trae con su estado nuevo. */
 export const attendedAlerts = new Set<string>();

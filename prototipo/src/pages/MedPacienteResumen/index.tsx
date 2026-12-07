@@ -14,7 +14,7 @@ import { AiIdeasCard, AppLink, Badge, Button, Card, Divider, IconSettings, Patie
 import { EcgLive } from '../../components/monitor/EcgLive';
 import { alertInfoFrom, attendedAlerts, CONFIRM_PATH, type AttendedState, type ConfirmState } from '../../data/alerts';
 import { toSoapSections } from '../../data/soap';
-import { alertTitle, alertValueText, esActiva, groupAlerts, vitalTone } from '../../lib/alerts';
+import { alertTitle, alertValueText, esActiva, groupAlerts, vitalTone, pendiente } from '../../lib/alerts';
 import { AnterioresSinAtender } from '../../components/ui/AnterioresSinAtender';
 import { fmtAgo, fmtDate, fmtDateTime, staffName } from '../../lib/clinical';
 
@@ -100,7 +100,7 @@ function Resumen({ v }: { v: PatientView }) {
   // La última nota que no es adenda (una adenda trae solo una sección), con cuántas adendas tiene.
   const last = notes.data?.find((n) => n.parentId === null);
   const adendas = last ? (notes.data ?? []).filter((n) => n.parentId === last.id).length : 0;
-  const sinAtender = groupAlerts(alerts.data ?? []).filter((g) => !attendedAlerts.has(g.key));
+  const sinAtender = groupAlerts(alerts.data ?? []).filter((g) => !attendedAlerts.has(g.key) && pendiente(g));
   // Activas: con un aviso en los últimos 30 min; las demás sin atender van plegadas.
   const groups = sinAtender.filter((g) => esActiva(g));
   const anteriores = sinAtender.filter((g) => !esActiva(g));

@@ -11,6 +11,7 @@ import { useState, type ComponentType } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import imgBell4 from '../../assets/bell-4.svg';
 import { useAlerts, useAssignedPatients } from '../../api/queries';
+import { atenderAlerta, type ClasificacionAtencion } from '../../api/sensors';
 import { AiIdeasCard, Button, CloseButton, focusFirst, Modal, Select, TextArea, useToast, useValidation } from '../../components';
 import { alertInfoFrom, attendedAlerts, type AlertInfo, type AttendedState, type ConfirmState } from '../../data/alerts';
 import { groupAlerts } from '../../lib/alerts';
@@ -27,13 +28,20 @@ const BACKGROUND: Record<string, ComponentType> = {
 };
 
 const CLASSIFICATIONS = ['Alerta verdadera atendida', 'Falsa alarma', 'Artefacto técnico', 'Escalada a otro servicio'];
+/** Valor que guarda el servidor para cada opción de la lista. */
+const CLASIFICACION_API: Record<string, ClasificacionAtencion> = {
+  'Alerta verdadera atendida': 'verdadera',
+  'Falsa alarma': 'falsa_alarma',
+  'Artefacto técnico': 'artefacto',
+  'Escalada a otro servicio': 'escalada',
+};
 
 /** Sin alerta en la navegación (entrada directa): la crítica más reciente de los pacientes asignados. */
 function useDefaultAlert(enabled: boolean): AlertInfo | null {
   const alerts = useAlerts({ limit: 500 }, enabled);
   const patients = useAssignedPatients();
   if (!enabled || !alerts.data || !patients.data) return null;
-  const group = groupAlerts(alerts.data).find((g) => !attendedAlerts.has(g.key));
+  const group = groupAlerts(alerts.data).find((g) => !attendedAlerts.has(g.key) && g.open > 0);
   const p = group && patients.data.find((x) => x.device === group.device);
   return group && p ? alertInfoFrom(group, { cedula: p.document, name: p.name, bed: p.bed }) : null;
 }
@@ -58,7 +66,8 @@ export default function MedAlertasConfirmacionAtencion() {
   });
 
   const cancel = () => navigate(from);
-  const confirm = () => {
+  const [saving, setSaving] = useState(false);
+  const confirm = async () => {
     form.markAll();
     const bad = (Object.keys(form.errors) as Array<keyof typeof form.errors>).find((k) => form.errors[k]);
     if (bad) {
@@ -66,11 +75,25 @@ export default function MedAlertasConfirmacionAtencion() {
       focusFirst([bad]);
       return;
     }
-    attendedAlerts.add(alert.id);
-    // Solo en este equipo: el backend todavía no deja atender una alerta (pedido 2).
-    toast(`Atención registrada en este equipo · ${alert.patient}`);
-    const state: AttendedState = { attendedId: alert.id };
-    navigate(from, { state });
+    if (!alert.alertId || saving) return;
+    setSaving(true);
+    try {
+      // Estado, atención y bitácora se guardan juntos en el servidor (DEF-I-04): si falla, no se
+      // marca como atendida en la pantalla, para no mostrar algo que no quedó registrado.
+      const r = await atenderAlerta(alert.alertId, {
+        clasificacion: CLASIFICACION_API[classification],
+        accion: action.trim(),
+        notas: notes.trim() || undefined,
+      });
+      attendedAlerts.add(alert.id);
+      toast(`Atención registrada · ${alert.patient} · ${r.avisos} ${r.avisos === 1 ? 'aviso' : 'avisos'}`);
+      const state: AttendedState = { attendedId: alert.id };
+      navigate(from, { state });
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'No se pudo registrar la atención', 'info');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const Background = BACKGROUND[from.split('?')[0]] ?? MedAlertasCentro;
