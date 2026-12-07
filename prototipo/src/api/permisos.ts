@@ -17,7 +17,7 @@ export const PERMISOS: Record<string, Record<string, Fila>> = {
     notas_soap: [T, T, T, F],
     monitoreo: [T, F, F, F],
     dispositivos: [T, F, F, F],
-    alertas: [T, F, F, F],
+    alertas: [T, F, T, F],
     reportes: [T, T, F, F],
     admisiones: [T, F, F, F],
     asistente_ia: [T, F, F, F],

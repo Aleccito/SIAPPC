@@ -23,3 +23,26 @@ export async function listAlerts(filters: AlertsFilter = {}): Promise<SensorAler
   const query = params.toString()
   return request<SensorAlert[]>(`/sensors/alerts${query ? `?${query}` : ''}`)
 }
+
+/** Clasificaciones de la pantalla de atención, con el valor que espera el servidor. */
+export type ClasificacionAtencion = 'verdadera' | 'falsa_alarma' | 'artefacto' | 'escalada'
+
+export type AtencionAlerta = {
+  id: string
+  alertId: string
+  estadoAnterior: string
+  estado: string
+  avisos: number
+  at: string
+}
+
+/** Registra la atención de una alerta y de su grupo (DEF-I-04): estado, atención y bitácora. */
+export async function atenderAlerta(
+  alertId: string,
+  datos: { clasificacion: ClasificacionAtencion; accion: string; notas?: string },
+): Promise<AtencionAlerta> {
+  return request<AtencionAlerta>(`/sensors/alerts/${encodeURIComponent(alertId)}/atencion`, {
+    method: 'POST',
+    body: JSON.stringify(datos),
+  })
+}
