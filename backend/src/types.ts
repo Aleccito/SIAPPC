@@ -303,7 +303,7 @@ export type HistoriaChange = {
 export const alertSeverities = ["baja", "media", "alta", "critica"] as const;
 export type AlertSeverity = (typeof alertSeverities)[number];
 
-export const alertStatuses = ["abierta", "reconocida", "resuelta"] as const;
+export const alertStatuses = ["abierta", "reconocida", "resuelta", "escalada", "descartada", "vencida"] as const;
 export type AlertStatus = (typeof alertStatuses)[number];
 
 export type AlertaRow = {

@@ -74,7 +74,7 @@ FROM (
   UNION ALL SELECT 'medico', 'notas_soap', TRUE, TRUE, TRUE, FALSE
   UNION ALL SELECT 'medico', 'monitoreo', TRUE, FALSE, FALSE, FALSE
   UNION ALL SELECT 'medico', 'dispositivos', TRUE, FALSE, FALSE, FALSE
-  UNION ALL SELECT 'medico', 'alertas', TRUE, FALSE, FALSE, FALSE
+  UNION ALL SELECT 'medico', 'alertas', TRUE, FALSE, TRUE, FALSE
   UNION ALL SELECT 'medico', 'reportes', TRUE, TRUE, FALSE, FALSE
   -- El médico ve la agenda y la ocupación; darlas de alta es de Admisión.
   UNION ALL SELECT 'medico', 'admisiones', TRUE, FALSE, FALSE, FALSE

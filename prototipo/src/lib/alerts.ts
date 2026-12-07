@@ -41,6 +41,9 @@ export const UMBRALES_SISTEMA: Array<{ signo: string; nombre: string; alta: stri
  */
 export const VIGENCIA_ALERTA_MIN = 30;
 
+/** Pendiente: le queda al menos un aviso abierto. Uno atendido en el servidor (DEF-I-04) ya no lo está, aunque se recargue. */
+export const pendiente = (g: AlertGroup) => g.open > 0;
+
 /** Activa: su último aviso es de los últimos `VIGENCIA_ALERTA_MIN` minutos. */
 export const esActiva = (g: AlertGroup, ahora = Date.now()) => ahora - Date.parse(g.latest.at) <= VIGENCIA_ALERTA_MIN * 60_000;
 

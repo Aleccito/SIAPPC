@@ -3,10 +3,12 @@ import { z } from "zod";
 import { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "../lib/prisma.ts";
 import { cached, cacheKey } from "../lib/cache.ts";
-import { parseOr400 } from "../lib/http.ts";
+import { conflict, notFound, parseOr400 } from "../lib/http.ts";
+import { recordAudit } from "../lib/audit.ts";
+import { atencionSchema, estadoTrasAtencion } from "../services/atencionAlerta.ts";
 import { env } from "../env.ts";
 import { alertSeverities, alertStatuses } from "../types.ts";
-import type { AlertaRow, LecturaRow, SensorAlert, SensorReading } from "../types.ts";
+import type { AlertaRow, AlertStatus, LecturaRow, SensorAlert, SensorReading } from "../types.ts";
 
 function toReading(row: LecturaRow): SensorReading {
   return {
@@ -127,5 +129,83 @@ export default async function sensorsRoutes(app: FastifyInstance) {
       `;
       return rows.map(toAlert);
     });
+  });
+  // Atender una alerta (DEF-I-04 y DEF-I-06 del documento técnico de
+  // Ingeniería de Sistemas II). Antes la atención solo quedaba en el navegador.
+  //
+  // Se atiende el GRUPO, no una fila: las pantallas agrupan por sensor y
+  // severidad (prototipo/src/lib/alerts.ts) y el médico atiende lo que ve, que
+  // es un grupo con su conteo. Si solo cambiara la fila pulsada, el resto del
+  // grupo seguiría abierto y el grupo volvería a aparecer.
+  //
+  // Estado, atención y bitácora van en una sola transacción: si no se puede
+  // dejar constancia de quién atendió, la alerta no cambia (RNF-04).
+  const atencionParams = z.object({ id: z.string().regex(/^\d+$/, "Id de alerta no válido") });
+
+  app.post("/sensors/alerts/:id/atencion", { preHandler: [app.requirePermission("alertas", "editar")] }, async (req, reply) => {
+    const { id } = parseOr400(atencionParams, req.params);
+    const input = parseOr400(atencionSchema, req.body);
+    const hospitalId = req.hospitalId;
+
+    const result = await prisma.$transaction(async (tx) => {
+      // FOR UPDATE: dos personas que atienden la misma alerta a la vez no
+      // pueden registrar las dos; la segunda ve el estado ya cambiado y recibe 409.
+      const [alerta] = await tx.$queryRaw<Array<{ alerta_id: bigint; estado: AlertStatus; severidad: string; sensor_id: number }>>`
+        SELECT a.alerta_id, a.estado, a.severidad, l.sensor_id
+        FROM alerta a
+        JOIN lectura l ON l.lectura_id = a.lectura_id
+        JOIN sensor s ON s.sensor_id = l.sensor_id
+        JOIN dispositivo d ON d.dispositivo_id = s.dispositivo_id
+        WHERE a.alerta_id = ${BigInt(id)} AND d.hospital_id = ${hospitalId}
+        FOR UPDATE
+      `;
+      // Una alerta de otro hospital responde igual que una que no existe.
+      if (!alerta) throw notFound(`No existe la alerta ${id}`);
+
+      const nuevo = estadoTrasAtencion(alerta.estado, input.clasificacion);
+      if (!nuevo) throw conflict(`Una alerta en estado ${alerta.estado} no se puede atender`);
+
+      const grupo = await tx.$queryRaw<Array<{ alerta_id: bigint }>>`
+        SELECT a.alerta_id
+        FROM alerta a
+        JOIN lectura l ON l.lectura_id = a.lectura_id
+        WHERE l.sensor_id = ${alerta.sensor_id}
+          AND a.severidad = ${alerta.severidad}
+          AND a.estado = ${alerta.estado}
+        FOR UPDATE
+      `;
+      const ids = grupo.map((g) => g.alerta_id);
+
+      await tx.alerta.updateMany({ where: { alerta_id: { in: ids } }, data: { estado: nuevo } });
+      const atencion = await tx.alertaAtencion.create({
+        data: {
+          alerta_id: alerta.alerta_id,
+          usuario_id: Number(req.user.sub),
+          clasificacion: input.clasificacion,
+          accion: input.accion,
+          notas: input.notas,
+        },
+      });
+      await recordAudit(tx, {
+        actorId: req.user.sub,
+        entidad: "alerta",
+        registroId: String(alerta.alerta_id),
+        accion: "UPDATE",
+        // Sin la acción ni las notas: son texto clínico y la bitácora la lee
+        // quien tenga permiso de auditoría, no necesariamente de alertas.
+        observacion: `atendió la alerta como ${input.clasificacion}: ${alerta.estado} → ${nuevo} (${ids.length} avisos del grupo)`,
+      });
+
+      return {
+        id: String(atencion.atencion_id),
+        alertId: String(alerta.alerta_id),
+        estadoAnterior: alerta.estado,
+        estado: nuevo,
+        avisos: ids.length,
+        at: atencion.fecha_hora.toISOString(),
+      };
+    });
+
+    return reply.code(201).send(result);
   });
 }

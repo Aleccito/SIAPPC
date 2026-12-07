@@ -3,7 +3,7 @@
 import { useAlerts, useAssignedPatients } from '../api/queries';
 import { useSignosTodos, type SignosExtra } from '../api/sinBackend';
 import type { AssignedPatient } from '../api/types/dashboard';
-import { groupAlerts, type AlertGroup } from '../lib/alerts';
+import { groupAlerts, type AlertGroup, pendiente } from '../lib/alerts';
 import { ageFrom, clinicalState, STATE_LABEL, STATE_ORDER, STATE_TONE, type ClinicalState } from '../lib/clinical';
 import { attendedAlerts } from './alerts';
 
@@ -26,7 +26,7 @@ export function usePatientRows({ includeAttended = false } = {}) {
   const assigned = useAssignedPatients();
   const alerts = useAlerts({ limit: 500 });
   const signos = useSignosTodos();
-  const groups = groupAlerts(alerts.data ?? []).filter((g) => includeAttended || !attendedAlerts.has(g.key));
+  const groups = groupAlerts(alerts.data ?? []).filter((g) => includeAttended || (!attendedAlerts.has(g.key) && pendiente(g)));
   const rows: PatientRow[] = (assigned.data ?? [])
     .map((p) => {
       const state = clinicalState(p.worstSeverity);

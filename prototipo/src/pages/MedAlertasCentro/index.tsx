@@ -15,7 +15,7 @@ import { useAlerts } from '../../api/queries';
 import { AppLayout, Badge, Button, EmptyState, IconCalendar, KpiCard, rowLinkClass, Select, Table, useDisplayUser, useRowLink, useToast } from '../../components';
 import { alertInfoFrom, attendedAlerts, CONFIRM_PATH, type AttendedState, type ConfirmState } from '../../data/alerts';
 import { usePatientRows, type PatientRow } from '../../data/patients';
-import { alertTitle, alertValueText, esActiva, type AlertGroup } from '../../lib/alerts';
+import { alertTitle, alertValueText, esActiva, type AlertGroup, pendiente } from '../../lib/alerts';
 import { AnterioresSinAtender } from '../../components/ui/AnterioresSinAtender';
 import { fmtAgo, fmtDate, fmtTime, SEVERITY_LABEL } from '../../lib/clinical';
 
@@ -82,7 +82,7 @@ export default function MedAlertasCentro() {
     if (attendedId) navigate(SELF, { replace: true, state: null });
   }, [attendedId, navigate]);
 
-  const statusOf = (a: Alert): AlertStatus => status[a.group.key] ?? 'activa';
+  const statusOf = (a: Alert): AlertStatus => status[a.group.key] ?? (pendiente(a.group) ? 'activa' : 'atendida');
   const visible = date === 'ayer' ? [] : ALERTS.filter((a) => {
     const st = statusOf(a);
     if (severity !== 'Todas' && SEVERITY_LABEL[a.group.severity] !== severity) return false;
