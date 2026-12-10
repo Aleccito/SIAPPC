@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { inlineMarkdown } from '../../../shared/AiText'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
@@ -119,9 +120,9 @@ export function AiIdeasCard({ patientId }: { patientId: string }) {
         <Stack component="ol" spacing={1} sx={{ pl: 2.5, my: 0 }}>
           {analysis.ideas.map((idea, i) => (
             <li key={i}>
-              <Typography variant="subtitle2">{idea.title}</Typography>
+              <Typography variant="subtitle2">{inlineMarkdown(idea.title)}</Typography>
               <Typography variant="body2" color="text.secondary">
-                {idea.rationale}
+                {inlineMarkdown(idea.rationale)}
               </Typography>
             </li>
           ))}

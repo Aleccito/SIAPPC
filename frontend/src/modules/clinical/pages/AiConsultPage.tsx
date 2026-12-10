@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { AiText } from '../../../shared/AiText'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -233,14 +234,15 @@ export function AiConsultPage() {
 
           <LoadingBar loading={generando && answer === ''} />
 
-          {/* Texto plano con saltos de línea: el modelo responde en Markdown, y
-              pintarlo como HTML abriría la puerta a contenido inyectado. */}
+          {/* El modelo responde en Markdown: negritas y viñetas se pintan con
+              elementos de React (shared/AiText), nunca como HTML, para no abrir
+              la puerta a contenido inyectado. */}
           <Typography
             component="div"
             variant="body1"
-            sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontFamily: 'inherit' }}
+            sx={{ wordBreak: 'break-word', fontFamily: 'inherit' }}
           >
-            {answer}
+            <AiText text={answer} />
             {generando && answer !== '' && <Box component="span" sx={{ opacity: 0.6 }}>▍</Box>}
           </Typography>
 
