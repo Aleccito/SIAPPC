@@ -111,9 +111,59 @@ const TIPOS: Array<[TipoPregunta, RegExp]> = [
  */
 export function detectarTipo(pregunta: string, conSintomas = false): TipoPregunta {
   const texto = plano(pregunta);
+  const foco = tipoPorFoco(texto);
+  if (foco) return foco;
   for (const [tipo, patron] of TIPOS) if (patron.test(texto)) return tipo;
   if (conSintomas || RAZONAR.test(texto) || texto.length > 140) return "analisis";
   return "dato";
+}
+
+// --- Foco de la pregunta -------------------------------------------------------------------------------------------
+//
+// Una pregunta suele NOMBRAR varias cosas y PEDIR una sola: "de las banderas rojas, ¿qué medicamentos pueden servir?"
+// nombra banderas y pide fármacos. El orden fijo de TIPOS se quedaba con lo primero que reconocía (banderas) y el modelo
+// contestaba otra cosa. El foco es el sustantivo que va justo después de "qué/cuál(es)" cuando la pregunta además pide
+// una recomendación ("sirven", "darle", "recomiendas", "debería"…): ese decide el tipo, y lo demás que nombre solo suma
+// secciones al contexto (ver `tiposMencionados`).
+//
+// Sin verbo de recomendación no hay foco: "¿qué medicamentos tiene indicados?" lee la lista (dato), no pide elegir.
+
+const PIDE_RECOMENDACION =
+  // Raíces, no palabras: "darías", "podrían", "recomiendas", "deberíamos"…
+  /\b(sirv|servir|servirian?|ayud|convien|convendr|recomiend|recomend|suger|sugier|deber|podr|pued|dar|doy\b|damos\b|indicar|indicari|inici|agreg|anad|usar|utiliz|administr|pedir|pido\b|solicit|opcion|alternativ|eleg|escog)/;
+
+const FOCOS: Array<[TipoPregunta, string]> = [
+  ["farmaco", "medicament|medicina|farmac|antibiotic|analgesic|antihipertens|anticoagul|droga"],
+  ["estudios", "estudio|examen|examenes|laboratori|analitica|imagen|paraclinic|prueba"],
+  ["diferenciales", "diagnostic|enfermedad|patologia|causa"],
+  ["manejo", "manejo|conducta|medida|intervencion|tratamiento"],
+  ["banderas", "bandera|signo de alarma|signos de alarma|dato de alarma"],
+];
+
+function tipoPorFoco(texto: string): TipoPregunta | null {
+  if (!PIDE_RECOMENDACION.test(texto)) return null;
+  let mejor: { tipo: TipoPregunta; en: number } | null = null;
+  for (const [tipo, nombres] of FOCOS) {
+    // "qué/cuál(es)" + hasta dos palabras ("qué otros", "cuáles serían los") + el sustantivo.
+    const m = new RegExp(`\\b(?:que|cual|cuales)\\s+(?:[a-z]+\\s+){0,2}?(?:${nombres})`).exec(texto);
+    if (m && (mejor === null || m.index < mejor.en)) mejor = { tipo, en: m.index };
+  }
+  return mejor?.tipo ?? null;
+}
+
+/**
+ * Todos los tipos que la pregunta nombra, no solo el que decide la forma de la respuesta. La ruta suma las secciones de
+ * cada uno: "de las banderas rojas, ¿qué medicamentos…?" necesita las banderas (alertas, vitales, exploración) Y la
+ * lista de medicamentos con las alergias.
+ */
+export function tiposMencionados(pregunta: string): TipoPregunta[] {
+  const texto = plano(pregunta);
+  const tipos = new Set<TipoPregunta>();
+  const foco = tipoPorFoco(texto);
+  if (foco) tipos.add(foco);
+  for (const [tipo, patron] of TIPOS) if (patron.test(texto)) tipos.add(tipo);
+  for (const [tipo, nombres] of FOCOS) if (new RegExp(nombres).test(texto)) tipos.add(tipo);
+  return [...tipos];
 }
 
 /** Tope de tokens y temperatura por tipo: en CPU una respuesta más corta es una respuesta más rápida. */
