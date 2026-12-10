@@ -161,7 +161,7 @@ export default async function dashboardRoutes(app: FastifyInstance) {
           JOIN lectura l ON l.lectura_id = a.lectura_id
           JOIN sensor s ON s.sensor_id = l.sensor_id
           JOIN dispositivo d ON d.dispositivo_id = s.dispositivo_id
-          WHERE a.estado <> 'resuelta'
+          WHERE a.estado NOT IN ('resuelta', 'descartada', 'vencida')
             AND d.codigo IN (${Prisma.join(devices)})
           GROUP BY d.codigo, a.severidad
         `;

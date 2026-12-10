@@ -708,6 +708,9 @@ const es = {
   'alertStatus.abierta': 'abierta',
   'alertStatus.reconocida': 'reconocida',
   'alertStatus.resuelta': 'resuelta',
+  'alertStatus.escalada': 'escalada',
+  'alertStatus.descartada': 'descartada',
+  'alertStatus.vencida': 'vencida',
 
   // Expediente clínico: Notas SOAP e Historia Clínica General.
   'nav.clinical': 'Expediente Clínico',

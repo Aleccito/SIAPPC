@@ -128,7 +128,7 @@ async function buscarPacientes(
                JOIN sensor s ON s.sensor_id = l.sensor_id
                JOIN dispositivo d2 ON d2.dispositivo_id = s.dispositivo_id
               WHERE d2.paciente_id = p.paciente_id
-                AND a.estado <> 'resuelta'
+                AND a.estado NOT IN ('resuelta', 'descartada', 'vencida')
                 AND a.severidad IN ('alta', 'critica')
            ) AS critico
     FROM paciente p

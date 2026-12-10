@@ -2,13 +2,14 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppLayout } from './AppLayout'
 import { ProtectedRoute } from '../modules/auth/components/ProtectedRoute'
 import { RequireRole } from '../modules/auth/components/RequireRole'
-import { LoginPage } from '../modules/auth/pages/LoginPage'
 import { detailRoutes, routeModules } from '../modules/registry'
 
 export const router = createBrowserRouter([
   {
     path: '/login',
-    element: <LoginPage />,
+    // Aparte del resto: quien ya tiene sesión no lo descarga nunca.
+    lazy: () =>
+      import('../modules/auth/pages/LoginPage').then((m) => ({ Component: m.LoginPage })),
   },
   {
     element: <ProtectedRoute />,

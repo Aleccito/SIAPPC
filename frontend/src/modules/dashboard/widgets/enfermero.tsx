@@ -16,7 +16,7 @@ import {
   Typography,
 } from '@mui/material'
 import { listAlerts } from '../../sensors/api/sensorsApi'
-import { alertStatuses } from '../../sensors/types'
+import { alertStatuses, isActiveAlert } from '../../sensors/types'
 import { KpiCard } from '../components/KpiCard'
 import { WidgetEmpty, WidgetError, WidgetPending } from '../components/WidgetMessage'
 import { severityColor, severityKey, statusKey } from '../presentation'
@@ -98,7 +98,7 @@ export function NurseAssignmentsWidget() {
 /**
  * Alertas activas y en qué punto de su ciclo están.
  *
- * `resuelta` no cuenta como activa: lo que se vigila en el turno es lo abierto
+ * Las cerradas (resuelta, descartada, vencida) no cuentan como activas: lo que se vigila en el turno es lo abierto
  * y lo que alguien ya reconoció pero todavía no cierra.
  */
 export function AlertAcknowledgementWidget() {
@@ -111,7 +111,7 @@ export function AlertAcknowledgementWidget() {
 
   if (alerts.isError) return <WidgetError message="sensors.alerts.error" />
 
-  const active = (alerts.data ?? []).filter((a) => a.status !== 'resuelta')
+  const active = (alerts.data ?? []).filter((a) => isActiveAlert(a.status))
   const counts = Object.fromEntries(
     alertStatuses.map((status) => [
       status,
