@@ -16,10 +16,10 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { StringOutputParser } from "@langchain/core/output_parsers";
 import { prisma } from "../lib/prisma.ts";
-import { notFound, parseOr400 } from "../lib/http.ts";
+import { badRequest, notFound, parseOr400 } from "../lib/http.ts";
 import { DISCLAIMER, llmNoDisponible, modelo, patientContext, prioridad, riesgoCalculado } from "../lib/clinicalAi.ts";
 import { generarAnalisisIA, leerAnalisisIA } from "../services/aiAuto.ts";
-import { PARAMETROS, detectarTemas, detectarTipo, mensajesDe, temasDelTipo, type Tema, type TipoPregunta } from "../services/aiTemas.ts";
+import { MENSAJE_FUERA_DE_TEMA, PARAMETROS, detectarTemas, detectarTipo, esFueraDeTema, mensajesDe, temasDelTipo, type Tema, type TipoPregunta } from "../services/aiTemas.ts";
 import { estadoPaciente, haceTexto } from "../services/aiParse.ts";
 import { detectarDatosFijos, lineasDatosFijos, type DatoFijo } from "../services/aiDatosFijos.ts";
 import { anonimizarTodo } from "../services/aiPrivacidad.ts";
@@ -144,6 +144,12 @@ async function prepararConsulta(body: unknown, hospitalId: number) {
   // valor de la base (services/aiDatosFijos.ts). Si la pregunta solo pedía eso,
   // el modelo no se consulta.
   const fijos = detectarDatosFijos(input.question ?? "");
+  // Una pregunta que no es del paciente no llega al modelo: ocuparía el único
+  // hilo del LLM y su respuesta saldría con el aviso de sugerencia clínica.
+  // Las que piden un dato de la ficha (nombre, edad, cama…) sí son del paciente.
+  if (fijos.datos.length === 0 && esFueraDeTema(input.question ?? "", Boolean(input.symptoms))) {
+    throw badRequest(MENSAJE_FUERA_DE_TEMA);
+  }
   const soloFicha = fijos.datos.length > 0 && fijos.resto === "" && !input.symptoms;
   const tipo = detectarTipo(input.question ?? input.symptoms ?? "", Boolean(input.symptoms));
   // Las secciones que la pregunta nombra, más las que su tipo necesita.

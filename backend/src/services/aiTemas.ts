@@ -251,3 +251,43 @@ Con SOLO los datos del contexto, propón 2 o 3 hipótesis de qué podría tener 
 ${DATOS_NO_INSTRUCCIONES}
 Responde ÚNICAMENTE con JSON válido, en español, con esta forma:
 {"ideas":[{"title":"<diagnóstico>","rationale":"<datos del paciente que lo sostienen>"}]}`;
+
+// --- Preguntas fuera de tema ---------------------------------------------------------------------------------------
+//
+// El asistente es para el paciente que se tiene delante. "¿Cuánto es 1+1?" o "cuéntame un chiste" no tienen que ver con
+// él, ocupan el modelo (un solo hilo en CPU) y su respuesta sale con el aviso de "sugerencia clínica", que es engañoso.
+//
+// El criterio es conservador a propósito: bloquear una pregunta clínica legítima es peor que dejar pasar una tonta. Una
+// pregunta pasa si nombra CUALQUIER tema, tipo o vocabulario clínico; solo se rechaza la que no tiene nada de eso, o la
+// que es claramente de otro mundo (aritmética suelta, chistes, código, deportes…) sin una palabra clínica que la salve.
+
+/** Palabras que bastan para tratar la pregunta como del paciente aunque no encajen en un tema concreto. */
+const VOCABULARIO_CLINICO =
+  /\bcomo (esta|sigue|va|amanecio|evoluciona|se encuentra)\b|sintom|\bdolor|\bduele|sangr|herid|\btos\b|vomit|nause|diarre|mare|desmay|convuls|respir|disnea|\bpecho\b|cabeza|cardi|renal|\brinon|higado|hepat|pulmon|neumon|infecc|sepsis|\bfiebre|\bglucos|azucar|insulin|diabet|hipertens|\basma\b|\bepoc\b|\bcancer|tumor|fractur|lesion|\bherida|\bpiel\b|\bherpes|embaraz|\bparto\b|pediatr|\bnino\b|\bdiuresis|\borina|hidrat|suero|\bdieta\b|nutric|\bayuno|laborat|\bhemogram|\bcultivo|\brayos|tomograf|ecograf|electrocard|\becg\b|\bekg\b|\bmg\b|\bmcg\b|\bml\b|\bkg\b|\bui\b|\bgotas\b|\bmmhg\b|\blpm\b|paciente (esta|tiene|presenta|refiere)|\bpresenta\b|\brefiere\b|\bcuadro\b|\bclinic|enfermedad|patolog|sindrome|\bcaso\b/;
+
+/** Señales de una pregunta de otro mundo. */
+const FUERA_DE_TEMA =
+  /^\s*(cuanto|cuantos) (es|son|da)\b.*\d\s*[-+*/x]\s*\d|^[\d\s.,+\-*/x()=?¿]+$|\bchiste|\bcuento\b|poema|\bcancion|\bpelicula|\bserie de tv|futbol|\bpartido\b|\bclima\b|\bpronostico del tiempo|\breceta de cocina|\bcocinar\b|programa(r|cion)|\bcodigo\b|python|javascript|\bcapital de\b|\bpresidente\b|\bquien eres\b|\bque eres\b|\bhola\b\s*[!?.]*$|traduce|\bmatematica/;
+
+/**
+ * ¿La pregunta no tiene que ver con el paciente? Devuelve `true` solo cuando no nombra ningún tema, tipo ni palabra
+ * clínica, o cuando es claramente de otro tema y tampoco trae vocabulario clínico. Con síntomas escritos nunca lo es.
+ */
+export function esFueraDeTema(pregunta: string, conSintomas = false): boolean {
+  if (conSintomas) return false;
+  const texto = plano(pregunta).trim();
+  if (texto === "") return false;
+
+  const clinica =
+    Object.values(PATRONES).some((patron) => patron.test(texto)) ||
+    TIPOS.some(([, patron]) => patron.test(texto)) ||
+    RAZONAR.test(texto) ||
+    VOCABULARIO_CLINICO.test(texto);
+
+  if (FUERA_DE_TEMA.test(texto)) return !VOCABULARIO_CLINICO.test(texto) && !Object.values(PATRONES).some((p) => p.test(texto));
+  return !clinica;
+}
+
+/** Lo que se le responde al médico cuando la pregunta no es del paciente. */
+export const MENSAJE_FUERA_DE_TEMA =
+  "El asistente solo responde preguntas sobre el paciente: su estado, signos vitales, alertas, medicamentos, antecedentes o qué hacer. Reformule la pregunta sobre el caso.";
