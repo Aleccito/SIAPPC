@@ -85,6 +85,8 @@ export type TipoPregunta =
   | "estudios"
   | "manejo"
   | "farmaco"
+  /** "¿Qué medicamentos podrían servir?": proponer opciones, no juzgar uno concreto. */
+  | "opciones"
   | "banderas"
   | "evolucion"
   | "turno";
@@ -133,7 +135,7 @@ const PIDE_RECOMENDACION =
   /\b(sirv|servir|servirian?|ayud|convien|convendr|recomiend|recomend|suger|sugier|deber|podr|pued|dar|doy\b|damos\b|indicar|indicari|inici|agreg|anad|usar|utiliz|administr|pedir|pido\b|solicit|opcion|alternativ|eleg|escog)/;
 
 const FOCOS: Array<[TipoPregunta, string]> = [
-  ["farmaco", "medicament|medicina|farmac|antibiotic|analgesic|antihipertens|anticoagul|droga"],
+  ["opciones", "medicament|medicina|farmac|antibiotic|analgesic|antihipertens|anticoagul|droga"],
   ["estudios", "estudio|examen|examenes|laboratori|analitica|imagen|paraclinic|prueba"],
   ["diferenciales", "diagnostic|enfermedad|patologia|causa"],
   ["manejo", "manejo|conducta|medida|intervencion|tratamiento"],
@@ -174,6 +176,7 @@ export const PARAMETROS: Record<TipoPregunta, { maxTokens: number; temperature: 
   gravedad: { maxTokens: 90, temperature: 0.1 },
   pronostico: { maxTokens: 90, temperature: 0.1 },
   farmaco: { maxTokens: 220, temperature: 0.1 },
+  opciones: { maxTokens: 260, temperature: 0.2 },
   estudios: { maxTokens: 220, temperature: 0.2 },
   banderas: { maxTokens: 220, temperature: 0.2 },
   diferenciales: { maxTokens: 320, temperature: 0.2 },
@@ -189,6 +192,7 @@ export function temasDelTipo(tipo: TipoPregunta): Tema[] {
   if (tipo === "turno") return [...TEMAS_CLINICOS, "serie", "ubicacion", "medicamentos"];
   if (tipo === "evolucion") return [...TEMAS_CLINICOS, "serie"];
   if (tipo === "farmaco") return [...TEMAS_CLINICOS, "medicamentos"];
+  if (tipo === "opciones") return [...TEMAS_CLINICOS, "medicamentos", "diagnosticos"];
   return [...TEMAS_CLINICOS];
 }
 
@@ -224,6 +228,11 @@ Reglas del manejo:
 - Dosis: <la dosis de referencia SOLO si no depende del peso ni de la función renal; si depende y el contexto no trae el peso o la función renal, NO des la dosis: escribe qué dato falta y pídelo>
 - Vigilar: <qué vigilar>
 Si piden revisar alergias o interacciones en general, una viñeta por medicamento activo con su riesgo en este paciente, del de mayor riesgo al de menor, o "Sin interacciones relevantes".`,
+
+  // Aparte de `farmaco`: con un solo prompt el modelo usaba el formato "Sí / No" de "¿puedo darle X?" y metía la alergia
+  // al látex como si fuera un medicamento.
+  opciones: `Piden qué medicamentos podrían servir. Elige los problemas que nombra la pregunta (banderas rojas, hallazgos o síntomas) o, si no nombra ninguno, los diagnósticos activos del paciente. Por cada problema, una o dos opciones de fármaco o grupo farmacológico. Las alergias NO son medicamentos: nunca las pongas como opción, úsalas solo para descartar fármacos, y no propongas nada a lo que el paciente sea alérgico. Revisa también los medicamentos que ya toma por interacciones. No des dosis salvo que las pidan. Máximo 5 viñetas, con este formato:
+- **<problema>** → <fármaco o grupo> · <para qué sirve aquí> · <precaución en este paciente, o "sin precaución especial">`,
 
   banderas: `Piden banderas rojas. Da de 4 a 6 SIGNOS o HALLAZGOS que, si aparecen, indicarían una complicación grave del cuadro de ESTE paciente: las complicaciones propias de su diagnóstico, de su cirugía o de su motivo de ingreso, no solo umbrales generales de signos vitales. Una alergia o un medicamento que ya toma NO es una bandera roja. Ordénalas de la más grave a la menos grave. Formato:
 - **<signo o hallazgo>** · <complicación que sugiere>`,
