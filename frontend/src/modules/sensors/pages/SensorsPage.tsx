@@ -55,6 +55,9 @@ const statusKey: Record<AlertStatus, StringKey> = {
   abierta: 'alertStatus.abierta',
   reconocida: 'alertStatus.reconocida',
   resuelta: 'alertStatus.resuelta',
+  escalada: 'alertStatus.escalada',
+  descartada: 'alertStatus.descartada',
+  vencida: 'alertStatus.vencida',
 }
 
 export function SensorsPage() {

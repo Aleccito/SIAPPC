@@ -20,8 +20,27 @@ export type ReadingsFilter = {
 export const alertSeverities = ['baja', 'media', 'alta', 'critica'] as const
 export type AlertSeverity = (typeof alertSeverities)[number]
 
-export const alertStatuses = ['abierta', 'reconocida', 'resuelta'] as const
+export const alertStatuses = [
+  'abierta',
+  'reconocida',
+  'resuelta',
+  // Salen de atender la alerta (backend/src/services/atencionAlerta.ts).
+  'escalada',
+  'descartada',
+  'vencida',
+] as const
 export type AlertStatus = (typeof alertStatuses)[number]
+
+/**
+ * Estados en los que la alerta ya no pide atención. Una descartada (falsa
+ * alarma o artefacto) o vencida no puede seguir marcando al paciente como
+ * grave. Es la misma lista que excluye el servidor al contar alertas activas.
+ */
+const closedStatuses: ReadonlySet<AlertStatus> = new Set(['resuelta', 'descartada', 'vencida'])
+
+export function isActiveAlert(status: AlertStatus): boolean {
+  return !closedStatuses.has(status)
+}
 
 export type SensorAlert = {
   id: string
