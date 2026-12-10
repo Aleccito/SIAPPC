@@ -153,7 +153,7 @@ services:
       # modelo en otra máquina se fija LLM_URL en el .env de la raíz.
       LLM_URL: ${LLM_URL:-http://model-runner.docker.internal/engines/v1}
       LLM_MODEL: ${LLM_MODEL:-huggingface.co/mungert/medgemma-4b-it-gguf:Q4_K_M}
-      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-180}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-300}
       AI_AUTO_COOLDOWN_SECONDS: ${AI_AUTO_COOLDOWN_SECONDS:-300}
       AI_AUTO_TTL_SECONDS: ${AI_AUTO_TTL_SECONDS:-900}
     volumes:

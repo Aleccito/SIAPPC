@@ -60,7 +60,7 @@ const {
   LLM_URL = "http://localhost:40591/engines/v1",
   LLM_MODEL = "huggingface.co/mungert/medgemma-4b-it-gguf:Q4_K_M",
   // Tope por consulta al LLM. En CPU un análisis completo puede pasar de un minuto.
-  LLM_TIMEOUT_SECONDS = "180",
+  LLM_TIMEOUT_SECONDS = "300",
   // Análisis automático de pacientes críticos (services/aiAuto.ts): segundos
   // sin relanzar el análisis de un paciente (salvo que escale a crítica) y
   // segundos que vive el resultado en Redis.
