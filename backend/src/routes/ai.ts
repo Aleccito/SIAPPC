@@ -19,7 +19,7 @@ import { prisma } from "../lib/prisma.ts";
 import { badRequest, notFound, parseOr400 } from "../lib/http.ts";
 import { DISCLAIMER, llmNoDisponible, modelo, patientContext, prioridad, riesgoCalculado } from "../lib/clinicalAi.ts";
 import { generarAnalisisIA, leerAnalisisIA } from "../services/aiAuto.ts";
-import { MENSAJE_FUERA_DE_TEMA, PARAMETROS, detectarTemas, detectarTipo, esFueraDeTema, mensajesDe, temasDelTipo, type Tema, type TipoPregunta } from "../services/aiTemas.ts";
+import { MENSAJE_FUERA_DE_TEMA, PARAMETROS, detectarTemas, detectarTipo, esFueraDeTema, tiposMencionados, mensajesDe, temasDelTipo, type Tema, type TipoPregunta } from "../services/aiTemas.ts";
 import { estadoPaciente, haceTexto } from "../services/aiParse.ts";
 import { detectarDatosFijos, lineasDatosFijos, type DatoFijo } from "../services/aiDatosFijos.ts";
 import { anonimizarTodo } from "../services/aiPrivacidad.ts";
@@ -155,6 +155,11 @@ async function prepararConsulta(body: unknown, hospitalId: number) {
   // Las secciones que la pregunta nombra, más las que su tipo necesita.
   const temas = detectarTemas(input.question ?? "");
   for (const tema of temasDelTipo(tipo)) temas.add(tema);
+  // Lo que la pregunta nombra además de lo que pide también entra al contexto.
+  // Una pregunta de "dato" no: leer un valor no necesita el resto del expediente.
+  for (const otro of tipo === "dato" ? [] : tiposMencionados(input.question ?? "")) {
+    for (const tema of temasDelTipo(otro)) temas.add(tema);
+  }
   const [clinico, admin] = await Promise.all([
     patientContext(input.patientId, hospitalId, temas),
     datosAdministrativos(input.patientId, hospitalId, temas),
