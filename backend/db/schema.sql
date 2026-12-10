@@ -225,13 +225,28 @@ CREATE TABLE `lectura` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `alerta_atencion` (
+    `atencion_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `alerta_id` BIGINT UNSIGNED NOT NULL,
+    `usuario_id` INTEGER UNSIGNED NOT NULL,
+    `clasificacion` ENUM('verdadera', 'falsa_alarma', 'artefacto', 'escalada') NOT NULL,
+    `accion` VARCHAR(500) NOT NULL,
+    `notas` VARCHAR(500) NULL,
+    `fecha_hora` DATETIME(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
+
+    INDEX `ix_atencion_alerta`(`alerta_id`),
+    INDEX `ix_atencion_usuario_fecha`(`usuario_id`, `fecha_hora`),
+    PRIMARY KEY (`atencion_id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `alerta` (
     `alerta_id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `lectura_id` BIGINT UNSIGNED NOT NULL,
     `tipo` VARCHAR(60) NOT NULL,
     `severidad` ENUM('baja', 'media', 'alta', 'critica') NOT NULL,
     `mensaje` VARCHAR(255) NULL,
-    `estado` ENUM('abierta', 'reconocida', 'resuelta') NOT NULL DEFAULT 'abierta',
+    `estado` ENUM('abierta', 'reconocida', 'resuelta', 'escalada', 'descartada', 'vencida') NOT NULL DEFAULT 'abierta',
     `fecha_hora` DATETIME(0) NOT NULL DEFAULT CURRENT_TIMESTAMP(0),
     `fecha_resolucion` DATETIME(0) NULL,
 
@@ -623,6 +638,12 @@ ALTER TABLE `sensor` ADD CONSTRAINT `fk_sensor_variable` FOREIGN KEY (`variable_
 ALTER TABLE `lectura` ADD CONSTRAINT `fk_lectura_sensor` FOREIGN KEY (`sensor_id`) REFERENCES `sensor`(`sensor_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `alerta_atencion` ADD CONSTRAINT `fk_atencion_alerta` FOREIGN KEY (`alerta_id`) REFERENCES `alerta`(`alerta_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `alerta_atencion` ADD CONSTRAINT `fk_atencion_usuario` FOREIGN KEY (`usuario_id`) REFERENCES `usuario`(`usuario_id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `alerta` ADD CONSTRAINT `fk_alerta_lectura` FOREIGN KEY (`lectura_id`) REFERENCES `lectura`(`lectura_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -947,4 +968,5 @@ VALUES
 ('f4399f27c54c69933237a0130a66ae60324e', 'e08a99f08a4c145de213fa05b39ed865f7cb58f060fb661bff106d2c58113b21', NOW(3), '20260813145348_vista_actividad_clinica', NOW(3), 1),
 ('0faf8b9df763f51d88fd02ee14d409e4545c', '10b7d17b7e79a85329a708619addbb84b0d46ad70c49210d066d78be7876d77e', NOW(3), '20260813160554_sp_alertas_dia_y_purga', NOW(3), 1),
 ('d31b51cca5f2cf8b71579ab2c8eeeb88c99a', '180508d1762e9c58f10ffa00499ee9216234b22e98c5345bfbd19453b1e6af25', NOW(3), '20260813162155_quitar_sp_sin_uso', NOW(3), 1),
-('7465372b9d098bcf3d2735d036613a25925d', 'f4b310c780ec6cd98606cd91e6ea2d82b74aeec23864cb330deda5aa2177d2d9', NOW(3), '20260813170500_notificaciones_indices_y_purga', NOW(3), 1);
+('7465372b9d098bcf3d2735d036613a25925d', 'f4b310c780ec6cd98606cd91e6ea2d82b74aeec23864cb330deda5aa2177d2d9', NOW(3), '20260813170500_notificaciones_indices_y_purga', NOW(3), 1),
+('03c994e086cf57208562cbee56389207f170', 'da1cac725e9e05a7197804aaa1374f2960c178af693f2e5220e83280512e4da7', NOW(3), '20261207120000_atencion_alerta', NOW(3), 1);
