@@ -74,7 +74,7 @@ mayúsculas: `src/lib/text.ts`.
 | Elemento | Antes | Ahora |
 |---|---|---|
 | Menú lateral: 6 opciones | ✅ llevan a su pantalla | Se queda igual. |
-| Menú lateral: logo "SIAPPC" | ❌ | **Pantalla**: Dashboard. |
+| Menú lateral: logo "ATHEA" | ❌ | **Pantalla**: Dashboard. |
 | Menú lateral: "?" (ayuda) | ✅ Ayuda y Soporte | Se queda igual. |
 | Menú lateral: tarjeta del médico | ✅ Mi Perfil | Se queda igual. |
 | Menú lateral: ícono de cerrar sesión | ⚠️ está dentro del enlace al perfil, lleva a Mi Perfil | **Modal**: botón aparte → "¿Cerrar sesión?" → **Aviso** "Sesión cerrada" y lleva al **Login**. La confirmación se ve sobre toda la pantalla (antes, a 1024 px o más, quedaba tapada); en celular se cierra el menú antes de abrirla (`REVISION-IA.md`, sección 6). |
@@ -418,7 +418,7 @@ pacientes es de Admisión **[R1]**.
 Se llega desde "Ver Detalle" o la fila de un monitor (Dispositivos). La cama va en la ruta
 (`/MedDispositivoDetalle?cama=C-06`) para mostrar el monitor elegido.
 
-- **Barra superior**: "SIAPPC > Dispositivos > C-06" · "Monitor GE CARESCAPE B650" · "Volver a Dispositivos".
+- **Barra superior**: "ATHEA > Dispositivos > C-06" · "Monitor GE CARESCAPE B650" · "Volver a Dispositivos".
 - **Tarjeta del equipo**: modelo, número de serie, cama, paciente, estado (badge), firmware, última conexión.
 - **Batería y señales**: nivel de batería con barra, señales activas como etiquetas.
 - **Calibraciones** (tabla): fecha, técnico, resultado.
@@ -606,8 +606,8 @@ botón ya no queda vacío.
 | Pantalla | Elemento | Antes | Ahora |
 |---|---|---|---|
 | Fichas del paciente (todas), Detalle del monitor | "Volver" | A la derecha, junto a la campana; en el Resumen decía "Volver al Mapa" y siempre iba al mapa | "← Volver" a la izquierda del título (en celular, solo la flecha). Regresa a la pantalla de donde se vino; si se entró por un enlace directo o se recargó, a la pantalla padre: Mis Pacientes o Dispositivos. |
-| Todas | Miga de pan ("SIAPPC > …") | Texto | Cada tramo, menos el último, es un enlace: SIAPPC → el inicio del rol, Pacientes → Mis Pacientes, Monitoreo → la central, Dispositivos → la lista, el nombre del paciente → su Resumen, "Historia Clínica" y "Notas SOAP" → esas fichas. Si el rol no puede abrir la sección, el tramo queda como texto. |
-| Resumen | Miga de pan | "SIAPPC > Monitoreo > Mapa de Camas > UCI-03" | "SIAPPC > Pacientes > nombre", como las demás fichas. |
+| Todas | Miga de pan ("ATHEA > …") | Texto | Cada tramo, menos el último, es un enlace: ATHEA → el inicio del rol, Pacientes → Mis Pacientes, Monitoreo → la central, Dispositivos → la lista, el nombre del paciente → su Resumen, "Historia Clínica" y "Notas SOAP" → esas fichas. Si el rol no puede abrir la sección, el tramo queda como texto. |
+| Resumen | Miga de pan | "ATHEA > Monitoreo > Mapa de Camas > UCI-03" | "ATHEA > Pacientes > nombre", como las demás fichas. |
 | Confirmación de atención | "Volver" | — | Sin cambio: es una ventana sobre la pantalla de origen y ya vuelve con "Cancelar", la X y Escape. |
 | Central (Grid y Lista) | Selector de unidad | "Unidad: UCI" | "Unidad: UCI (6)", con cuántos pacientes hay en cada unidad, y la opción "Todas (n)", que muestra todas las camas en un grupo por unidad ("Trauma · 4 pacientes"). |
 | Central (Grid y Lista) | Resumen | Solo la unidad | Si hay pacientes a cargo sin cama, una línea "1 de tus pacientes no tiene cama y no aparece en la central" con "Ver en Mis Pacientes". No la ve quien no abre Mis Pacientes (el administrativo). |

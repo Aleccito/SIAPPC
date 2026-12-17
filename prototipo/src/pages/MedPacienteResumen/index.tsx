@@ -41,7 +41,7 @@ export default function MedPacienteResumen() {
   return (
     <PatientLayout
       // Como las demás fichas: al Resumen se llega desde Mis Pacientes, el Dashboard, la central o una alerta.
-      breadcrumb={`SIAPPC > Pacientes > ${v?.name ?? '…'}`}
+      breadcrumb={`ATHEA > Pacientes > ${v?.name ?? '…'}`}
       title={v ? `Cama ${v.bed ?? '—'} — ${v.name}` : 'Cargando…'}
       tab="resumen"
     >

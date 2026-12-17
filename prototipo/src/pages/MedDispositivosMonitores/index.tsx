@@ -62,7 +62,7 @@ export default function MedDispositivosMonitores() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Dispositivos"
+      breadcrumb="ATHEA > Dispositivos"
       title="Dispositivos — Monitores UCI"
       actions={<SearchBox placeholder="Buscar por serie/ID..." width={260} aria-label="Buscar por serie o ID" value={serial} onChange={(e) => filter(setSerial)(e.target.value)} />}
     >

@@ -38,7 +38,7 @@ export default function MedPacienteInterrogatorioAparatos() {
   const data = useExtra('interrogatorio', view?.cedula, getInterrogatorio);
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Interrogatorio`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Interrogatorio`}
       title="Interrogatorio por Aparatos y Sistemas"
       tab="historia"
     >

@@ -44,7 +44,7 @@ export default function MedNotificacionesCentro() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Notificaciones"
+      breadcrumb="ATHEA > Notificaciones"
       title="Centro de Notificaciones"
       notifications={feed.unread}
       actions={

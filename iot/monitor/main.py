@@ -2,7 +2,7 @@
 
     MAX30102 (SpO2/pulso) + AD8232 (ECG) -> ADS1115 -> Raspberry Pi
         -> pantalla estilo monitor de cabecera (pygame)
-        -> JSON por MQTT al backend de SIAPPC (ver JSON.md)
+        -> JSON por MQTT al backend de ATHEA (ver JSON.md)
 
 Uso tipico:
     python main.py                          # con hardware

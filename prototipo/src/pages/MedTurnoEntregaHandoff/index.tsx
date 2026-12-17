@@ -132,7 +132,7 @@ function Entrega({
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Resumen de Turno"
+      breadcrumb="ATHEA > Resumen de Turno"
       title={`Entrega de Turno — ${turnoActual.nombre}`}
       actions={
         <>

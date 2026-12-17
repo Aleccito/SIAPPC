@@ -9,7 +9,7 @@ import { useVolver } from './historial';
 import { canOpenPath, CRUMB_LINKS } from './nav';
 
 export type TopBarProps = {
-  /** Ruta de navegación, ej. "SIAPPC > Alertas". Cada tramo, menos el último, lleva a su sección. */
+  /** Ruta de navegación, ej. "ATHEA > Alertas". Cada tramo, menos el último, lleva a su sección. */
   breadcrumb: ReactNode;
   /** Enlaces de los tramos propios de la pantalla (el paciente, "Historia Clínica"…), además de las secciones. */
   breadcrumbLinks?: Record<string, string>;
@@ -43,7 +43,7 @@ function Breadcrumb({ text, links }: { text: ReactNode; links?: Record<string, s
   const n = parts.length;
   const hrefOf = (label: string, i: number) => {
     if (i === n - 1) return null;
-    const to = links?.[label] ?? (label === 'SIAPPC' ? landingFor(user?.role) : CRUMB_LINKS[label]);
+    const to = links?.[label] ?? (label === 'ATHEA' ? landingFor(user?.role) : CRUMB_LINKS[label]);
     return to && canOpenPath(to, user?.role, (m) => can(m, 'ver')) ? to : null;
   };
   return (

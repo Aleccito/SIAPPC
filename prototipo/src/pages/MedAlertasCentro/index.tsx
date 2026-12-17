@@ -177,7 +177,7 @@ export default function MedAlertasCentro() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Alertas"
+      breadcrumb="ATHEA > Alertas"
       title="Centro de Alertas Críticas"
       actionsInlineFrom="xl"
       actions={

@@ -133,8 +133,8 @@ export function LoginPage() {
         }}
       >
         {/* La versión con lema usa text.secondary, ilegible sobre el azul
-            marino, así que el lema se pone aparte con el gris del shell. Es
-            lo que explica qué significan las siglas SIAPPC. */}
+            marino, así que el lema se pone aparte con el gris del shell. Debajo
+            va lo que significan las siglas ATHEA. */}
         <Box sx={{ color: sidebar.text }}>
           <BrandMark withTagline={false} variant="onBlue" />
           <Typography
@@ -149,6 +149,12 @@ export function LoginPage() {
             }}
           >
             {t('brand.tagline')}
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{ display: 'block', lineHeight: 1.3, color: sidebar.textMuted }}
+          >
+            {t('brand.meaning')}
           </Typography>
         </Box>
 

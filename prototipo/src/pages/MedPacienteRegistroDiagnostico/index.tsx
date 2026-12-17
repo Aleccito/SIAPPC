@@ -111,7 +111,7 @@ export default function MedPacienteRegistroDiagnostico() {
   const editing = view?.expediente?.diagnosticos.find((d) => d.id === editId);
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica`}
       title={editing ? 'Editar Diagnóstico' : 'Registro de Nuevo Diagnóstico'}
       tab="historia"
     >

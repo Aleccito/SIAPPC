@@ -130,7 +130,7 @@ export default function MedMonitoreoListaUci() {
   const actualizado = (f: (typeof filas)[number]) => (f.free ? '—' : fmtAgoShort(f.b.vitals.at));
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Monitoreo" title={`Central de Monitoreo – ${unitTitle(unit)}`} actions={<MonitorActions unit={unit} units={units} counts={counts} setUnit={setUnit} view="lista" />}>
+    <AppLayout breadcrumb="ATHEA > Monitoreo" title={`Central de Monitoreo – ${unitTitle(unit)}`} actions={<MonitorActions unit={unit} units={units} counts={counts} setUnit={setUnit} view="lista" />}>
       <div className="flex w-full min-w-0 flex-1 flex-col gap-6 bg-white p-4 md:p-8">
         <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-5 py-4">
           <p className="font-jakarta text-[15px] font-semibold leading-[normal] text-[#374151]">

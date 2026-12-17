@@ -1,7 +1,7 @@
-"""Publicacion de los signos vitales por MQTT hacia el backend de SIAPPC.
+"""Publicacion de los signos vitales por MQTT hacia el backend de ATHEA.
 
 Antes esto armaba un sobre `monitor.v1` y lo mandaba por HTTP a
-`POST /api/v1/ingest`. Ese endpoint no existe en SIAPPC: la telemetria que llega
+`POST /api/v1/ingest`. Ese endpoint no existe en ATHEA: la telemetria que llega
 a la base entra por MQTT, en `siappc/<dispositivo>/telemetry`, y la consume
 `backend/src/services/mqttIngest.ts`. El contrato esta en JSON.md.
 
@@ -145,7 +145,7 @@ class Publisher:
     def _build_client(self):
         client = mqtt.Client(
             mqtt.CallbackAPIVersion.VERSION2,
-            # Sufijo `-monitor`: dentro de SIAPPC, `iot/src/` se conecta con el
+            # Sufijo `-monitor`: dentro de ATHEA, `iot/src/` se conecta con el
             # DEVICE_CODE pelado, y dos clientes con el mismo id se echan uno al
             # otro del broker.
             client_id=f"{self.device}-monitor",
@@ -307,7 +307,7 @@ class Publisher:
     def tick(self, snapshot, alarm_manager=None) -> None:
         """Llamar una vez por frame: encola una tanda si toca.
 
-        `alarm_manager` se acepta y se ignora: el payload de SIAPPC es una
+        `alarm_manager` se acepta y se ignora: el payload de ATHEA es una
         lectura suelta y no tiene donde llevar alarmas. Las clinicas las vuelve
         a evaluar el backend.
         """

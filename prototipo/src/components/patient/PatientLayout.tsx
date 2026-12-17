@@ -48,7 +48,7 @@ export function PatientLayout({ tab, children, className, ...topBar }: PatientLa
   const forbidden = patient.status === 'error' && patient.error instanceof ApiError && patient.error.status === 403;
   // 429: el backend limita las consultas por minuto (pedido 33); no es un error del paciente.
   const limite = patient.status === 'error' && patient.error instanceof ApiError && patient.error.status === 429;
-  // Los tramos del paciente en la miga de pan ("SIAPPC > Pacientes > nombre > Historia Clínica > …").
+  // Los tramos del paciente en la miga de pan ("ATHEA > Pacientes > nombre > Historia Clínica > …").
   const name = patient.view?.name;
   const links: Record<string, string> = {
     'Historia Clínica': patientPath('/MedPacienteHistoriaClinicaGeneral', patient.cedula),

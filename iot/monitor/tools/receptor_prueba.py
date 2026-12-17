@@ -105,7 +105,7 @@ def main() -> None:
     parser.add_argument("--device", default="+",
                         help="codigo del dispositivo, o + para escuchar todos")
     parser.add_argument("--sin-tls", action="store_true",
-                        help="broker sin TLS (SIAPPC no acepta esto)")
+                        help="broker sin TLS (ATHEA no acepta esto)")
     parser.add_argument("--guardar", metavar="ARCHIVO.jsonl")
     args = parser.parse_args()
 

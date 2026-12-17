@@ -29,7 +29,7 @@ export default function MedPacienteNotaIngreso() {
   const { view } = usePatient();
   const nota = useExtra('ingreso', view?.cedula, getNotaIngreso);
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Nota de Ingreso`} title="Nota de Ingreso" tab="historia">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Nota de Ingreso`} title="Nota de Ingreso" tab="historia">
       {view && nota.data && <NotaIngresoForm key={view.cedula} v={view} nota={nota.data} />}
     </PatientLayout>
   );

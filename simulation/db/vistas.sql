@@ -1,4 +1,4 @@
--- Vistas de analisis de SIAPPC.
+-- Vistas de analisis de ATHEA.
 -- Se crean o reemplazan cada vez que corre el simulador, asi que este archivo
 -- es la fuente de verdad de como se leen los resultados.
 --

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "SIAPPC — API REST",
+    "name": "ATHEA — API REST",
     "description": "Pruebas funcionales de la API del Sistema Inteligente para la Atención de Pacientes Politraumatizados Críticos.\n\nEl orden importa: `Autenticación > Login` guarda el token en la variable de entorno `token` y el resto de las peticiones lo heredan por la autorización de la colección. Las carpetas de Pacientes, Admisión y Expediente guardan además los identificadores que crean, así que la colección se puede correr entera de arriba abajo con el Runner.\n\nCada petición trae aserciones. Correr la colección sin abrir nada a mano:\n\n    npm run test:postman   (desde Pruebas/)\n\nRequiere el stack levantado. Ver Pruebas/README.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

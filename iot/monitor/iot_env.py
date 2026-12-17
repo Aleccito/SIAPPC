@@ -2,12 +2,12 @@
 
 Este monitor tiene que funcionar en dos sitios:
 
-1. **Dentro de SIAPPC**, en `iot/monitor/`. Ahi comparte broker, credenciales y
+1. **Dentro de ATHEA**, en `iot/monitor/`. Ahi comparte broker, credenciales y
    CA con `iot/src/`, y esos valores viven en `iot/.env`. Se leen a traves de
    `iot/src/config.py`, que es el modulo que ya sabe hacerlo: si manana cambia
    el host del broker o donde vive la CA, se cambia en un solo lugar.
 
-2. **Suelto**, fuera del repo de SIAPPC. Ahi no existe `iot/src/config.py`, asi
+2. **Suelto**, fuera del repo de ATHEA. Ahi no existe `iot/src/config.py`, asi
    que se leen las mismas variables del entorno o de un `.env` al lado.
 
 Los nombres de las variables son los mismos en los dos casos, asi que un `.env`
@@ -44,7 +44,7 @@ def _load_env_file(path: Path) -> None:
 
 
 def _load_shared() -> Any | None:
-    """El config de `iot/src/`, si estamos dentro de SIAPPC.
+    """El config de `iot/src/`, si estamos dentro de ATHEA.
 
     Se carga por ruta y con otro nombre de modulo a proposito: este directorio
     ya tiene su propio `config.py` al frente de `sys.path`, asi que un
@@ -89,7 +89,7 @@ else:
     # por no saber de quien son (ver `ingestReading` en mqttIngest.ts).
     DEVICE_CODE = os.environ.get("DEVICE_CODE", "RPI-01")
     MQTT_HOST = os.environ.get("MQTT_HOST", "localhost")
-    # El broker de SIAPPC solo escucha TLS: 8883, no 1883.
+    # El broker de ATHEA solo escucha TLS: 8883, no 1883.
     MQTT_PORT = int(os.environ.get("MQTT_PORT", "8883"))
     MQTT_USER = os.environ.get("MQTT_USER") or None
     MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD") or None
@@ -139,7 +139,7 @@ def status_topic(device: str) -> str:
 def monitor_buffer_path() -> str:
     """Cola local del monitor, aparte de la de `iot/src/`.
 
-    Dentro de SIAPPC son dos procesos distintos: si compartieran archivo, uno
+    Dentro de ATHEA son dos procesos distintos: si compartieran archivo, uno
     borraria del buffer lecturas que el otro todavia no confirmo.
     """
     default = _IOT_DIR if INSIDE_SIAPPC else _HERE

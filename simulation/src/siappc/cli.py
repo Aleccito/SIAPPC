@@ -1,4 +1,4 @@
-"""Interfaz de linea de comandos de SIAPPC.
+"""Interfaz de linea de comandos de ATHEA.
 
     siappc correr        una configuracion, N replicas
     siappc escenarios    el base y todos los escenarios de una carpeta
@@ -25,7 +25,7 @@ from .config import ErrorConfig, cargar
 from .kpis import calcular, max_simultaneos, series
 from .modelo import correr_replica
 
-app = typer.Typer(add_completion=False, help="Simulador del flujo de politraumatizados (SIAPPC)")
+app = typer.Typer(add_completion=False, help="Simulador del flujo de politraumatizados (ATHEA)")
 consola = Console()
 
 METRICAS_RESUMEN = (

@@ -107,7 +107,7 @@ const PA_STYLE = [
 export default function MedPacienteTendenciasVitales() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Tendencias`} title="Tendencias de Signos Vitales" tab="monitoreo">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Tendencias`} title="Tendencias de Signos Vitales" tab="monitoreo">
       {view && <Tendencias v={view} />}
     </PatientLayout>
   );

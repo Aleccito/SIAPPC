@@ -4,9 +4,9 @@ La WiFi del hospital se cae, el broker se reinicia, el Pi se queda sin red. Sin
 esta cola esas lecturas se pierden. Aca se guardan en SQLite y se reenvian
 cuando vuelve la conexion.
 
-Misma forma que `iot/src/buffer.py` de SIAPPC a proposito: mismo esquema, mismo
+Misma forma que `iot/src/buffer.py` de ATHEA a proposito: mismo esquema, mismo
 comportamiento. Esta duplicado para que el monitor funcione tambien fuera de ese
-repo; dentro de SIAPPC cada proceso usa su propio archivo igual, asi que no hay
+repo; dentro de ATHEA cada proceso usa su propio archivo igual, asi que no hay
 riesgo de que uno borre lo que el otro todavia no confirmo.
 """
 

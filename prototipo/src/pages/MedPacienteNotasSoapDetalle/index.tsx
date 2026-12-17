@@ -28,7 +28,7 @@ const STYLE = [
 export default function MedPacienteNotasSoapDetalle() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Notas SOAP > Detalle`} title="Detalle de Nota SOAP" tab="notas">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Notas SOAP > Detalle`} title="Detalle de Nota SOAP" tab="notas">
       {view && (
         <>
           <SoapHistoryView v={view} />

@@ -71,7 +71,7 @@ export function HojaPaciente({ v, onClose }: { v: PatientView; onClose: () => vo
       </div>
       <article ref={hoja} className="flex w-full flex-col gap-4 rounded-lg border border-line bg-white p-5">
         <header className="flex flex-col gap-1 border-b-2 border-ink pb-3">
-          <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-muted">SIAPPC · Hoja del paciente</p>
+          <p className="font-jakarta text-[11px] font-bold uppercase tracking-wider text-muted">ATHEA · Hoja del paciente</p>
           <h1 className="font-jakarta text-[22px] font-extrabold leading-[normal] text-ink">{v.name}</h1>
           <p className="font-jakarta text-[13px] text-ink">
             {[`Cédula ${v.cedula}`, v.age !== null && `${v.age} años`, v.patient.sex === 'F' ? 'Femenino' : v.patient.sex === 'M' ? 'Masculino' : null, v.patient.bloodType && `Sangre ${v.patient.bloodType}`, v.bed && `Cama ${v.bed}`]

@@ -1,4 +1,4 @@
-"""SIAPPC - simulacion en codigo del flujo de pacientes politraumatizados.
+"""ATHEA - simulacion en codigo del flujo de pacientes politraumatizados.
 
 Modelo espejo del Process Flow construido en FlexSim para el Hospital Santo
 Tomas. Sirve para verificacion cruzada (si los dos modelos dan lo mismo, la

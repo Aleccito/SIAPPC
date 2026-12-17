@@ -31,12 +31,12 @@ export function Sidebar({ className, onNavigate, onLogout }: SidebarProps) {
       aria-label="Menú principal"
     >
       <div className="flex flex-col gap-8">
-        <Link to={landingFor(sessionUser?.role)} onClick={onNavigate} aria-label="SIAPPC, ir al inicio" className="flex items-center gap-3">
+        <Link to={landingFor(sessionUser?.role)} onClick={onNavigate} aria-label="ATHEA, ir al inicio" className="flex items-center gap-3">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary">
-            <span className="font-jakarta text-[14px] font-extrabold leading-[normal] text-white">S</span>
+            <span className="font-jakarta text-[14px] font-extrabold leading-[normal] text-white">A</span>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5 whitespace-nowrap leading-[normal]">
-            <p className="font-jakarta text-[16px] font-extrabold text-white">SIAPPC</p>
+            <p className="font-jakarta text-[16px] font-extrabold text-white">ATHEA</p>
             <p className="font-jakarta text-[10px] font-semibold uppercase text-muted">Cuidado crítico</p>
           </div>
         </Link>
@@ -74,7 +74,7 @@ export function Sidebar({ className, onNavigate, onLogout }: SidebarProps) {
         {sessionUser?.role === 'administrativo' && (
           // El trabajo del administrativo (Admisión) no está en el prototipo (docs/CONEXION-BACKEND.md, 9.1).
           <p className="mb-4 rounded-lg bg-white/5 p-3 font-jakarta text-[11px] leading-[1.45] text-subtle">
-            Ingresos, egresos y citas están en la app principal de SIAPPC (Admisión).
+            Ingresos, egresos y citas están en la app principal de ATHEA (Admisión).
           </p>
         )}
         <Link

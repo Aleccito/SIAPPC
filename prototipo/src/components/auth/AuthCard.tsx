@@ -14,7 +14,7 @@ type AuthCardProps = {
   onSubmit?: () => void;
 };
 
-/** Tarjeta de las pantallas de acceso: cabecera "SIAPPC Central", ícono opcional, título y texto. */
+/** Tarjeta de las pantallas de acceso: cabecera "ATHEA Central", ícono opcional, título y texto. */
 export function AuthCard({ icon, title, description, children, onSubmit }: AuthCardProps) {
   const centered = !!icon;
   const body = (
@@ -24,7 +24,7 @@ export function AuthCard({ icon, title, description, children, onSubmit }: AuthC
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-[13px] font-black text-white" aria-hidden="true">
             S
           </span>
-          <p className="whitespace-nowrap text-[16px] font-extrabold text-ink">SIAPPC Central</p>
+          <p className="whitespace-nowrap text-[16px] font-extrabold text-ink">ATHEA Central</p>
         </div>
         {icon && (
           <div className="flex w-full justify-center py-3">

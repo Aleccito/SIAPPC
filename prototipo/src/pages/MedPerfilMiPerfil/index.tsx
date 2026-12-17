@@ -128,7 +128,7 @@ export default function MedPerfilMiPerfil() {
   };
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Mi Perfil" title="Mi Perfil" actions={<TopBarDate>{fmtDateTime(new Date().toISOString())}</TopBarDate>}>
+    <AppLayout breadcrumb="ATHEA > Mi Perfil" title="Mi Perfil" actions={<TopBarDate>{fmtDateTime(new Date().toISOString())}</TopBarDate>}>
       <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-6 p-4 md:p-8 xl:flex-row">
         {/* Sin el ancho máximo de Figma (680 px): a 1920 dejaba ~520 px libres (docs/historial/REVISION-DETALLES.md, A1). */}
         <div className="flex w-full min-w-0 flex-col gap-5 xl:flex-1">

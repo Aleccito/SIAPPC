@@ -1,4 +1,4 @@
-# SIAPPC — Propuesta: simulación en código como gemelo del modelo FlexSim
+# ATHEA — Propuesta: simulación en código como gemelo del modelo FlexSim
 
 *Documento de trabajo. Versión 1.0 — agosto 2026.*
 *Acompaña a `01_Plan_Migracion_SIAPPC.md` y `02_Migracion_Completa_ProcessFlow_a_PatientFlow.md`.*

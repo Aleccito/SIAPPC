@@ -76,7 +76,7 @@ const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 export default function MedPacienteHistoriaClinicaGeneral() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica`} title="Historia Clínica General" tab="historia">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica`} title="Historia Clínica General" tab="historia">
       {view && <Historia v={view} />}
     </PatientLayout>
   );

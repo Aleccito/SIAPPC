@@ -58,7 +58,7 @@ export function canOpenPath(path: string, role: string | undefined, can: (modulo
   return access.perm.every((p) => can(p));
 }
 
-/** Adónde lleva cada tramo de la miga de pan ("SIAPPC > Monitoreo > …"). Los del paciente los pone PatientLayout. */
+/** Adónde lleva cada tramo de la miga de pan ("ATHEA > Monitoreo > …"). Los del paciente los pone PatientLayout. */
 export const CRUMB_LINKS: Record<string, string> = {
   Dashboard: '/MedDashboardPrincipal',
   Pacientes: '/MedPacientesLista',

@@ -1,4 +1,4 @@
-"""Motor de simulacion: espejo en codigo del Process Flow actual de SIAPPC.
+"""Motor de simulacion: espejo en codigo del Process Flow actual de ATHEA.
 
 El orden de los bloques de este archivo sigue el orden del diagrama del modelo
 de FlexSim (FLOW.jpeg), a proposito, para que se puedan leer en paralelo:

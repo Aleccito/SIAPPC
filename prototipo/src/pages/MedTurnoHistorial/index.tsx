@@ -71,7 +71,7 @@ export default function MedTurnoHistorial() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Resumen de Turno"
+      breadcrumb="ATHEA > Resumen de Turno"
       title="Entrega de Turno — Historial"
       actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar entrega, médico, cama..." width={280} />}
     >

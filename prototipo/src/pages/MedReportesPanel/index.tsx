@@ -34,7 +34,7 @@ export default function MedReportesPanel() {
   const elegido = cedula || opciones[0]?.value || '';
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Reportes" title="Reportes">
+    <AppLayout breadcrumb="ATHEA > Reportes" title="Reportes">
       <div className="flex w-full min-w-0 flex-1 flex-col gap-6 bg-surface p-4 md:p-8">
         {conExpediente && (
           <section className="flex w-full flex-col gap-3">

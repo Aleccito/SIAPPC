@@ -167,7 +167,7 @@ export default function MedMonitoreoComparativa() {
       : [];
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Monitoreo > Comparativa de Pacientes" title="Comparativa de Pacientes" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente, cama o HC..." width={280} />}>
+    <AppLayout breadcrumb="ATHEA > Monitoreo > Comparativa de Pacientes" title="Comparativa de Pacientes" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente, cama o HC..." width={280} />}>
       <div className="flex w-full min-w-0 flex-col gap-6 p-4 md:p-8">
         <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-4">
           <div className="flex flex-wrap items-center gap-3">
