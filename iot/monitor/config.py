@@ -121,10 +121,10 @@ class RespConfig:
 
 @dataclass
 class BackendConfig:
-    """Publicacion por MQTT hacia el backend de SIAPPC.
+    """Publicacion por MQTT hacia el backend de ATHEA.
 
     Antes esto armaba un sobre `monitor.v1` y lo mandaba por HTTP a
-    `POST /api/v1/ingest`. Ese endpoint no existe: la telemetria de SIAPPC entra
+    `POST /api/v1/ingest`. Ese endpoint no existe: la telemetria de ATHEA entra
     por MQTT, en `siappc/<dispositivo>/telemetry`, y la consume
     `backend/src/services/mqttIngest.ts`. El contrato esta en JSON.md.
 
@@ -192,7 +192,7 @@ class SessionConfig:
 
 @dataclass
 class DeviceConfig:
-    # Tiene que coincidir con `dispositivo.codigo` en la base de SIAPPC. Si el
+    # Tiene que coincidir con `dispositivo.codigo` en la base de ATHEA. Si el
     # backend no lo encuentra ahi descarta las lecturas, porque no sabe a que
     # hospital colgarlas. Sale de DEVICE_CODE, el mismo que usa `iot/src/`.
     device_id: str = field(default_factory=lambda: iot_env.DEVICE_CODE)

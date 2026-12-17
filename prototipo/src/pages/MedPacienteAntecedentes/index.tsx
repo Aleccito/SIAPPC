@@ -99,7 +99,7 @@ function AddModal({ section, open, onClose, onAdd }: { section: Section; open: b
 export default function MedPacienteAntecedentes() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Antecedentes`} title="Antecedentes Completos" tab="historia">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Antecedentes`} title="Antecedentes Completos" tab="historia">
       {view && <Antecedentes v={view} />}
     </PatientLayout>
   );

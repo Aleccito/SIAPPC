@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Plan de carga de SIAPPC.
+  Plan de carga de ATHEA.
 
   Se corre SIN interfaz gráfica (la GUI consume recursos que le quitarías al
   servidor que estás midiendo). Ver Pruebas/jmeter/correr.sh, que lo lanza en
@@ -28,7 +28,7 @@
 -->
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
-    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="SIAPPC — carga de la API" enabled="true">
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="ATHEA — carga de la API" enabled="true">
       <stringProp name="TestPlan.comments">Ver Pruebas/README.md</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>

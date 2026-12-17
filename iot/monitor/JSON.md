@@ -1,7 +1,7 @@
-# Contrato de telemetria hacia SIAPPC
+# Contrato de telemetria hacia ATHEA
 
 El monitor publica por **MQTT sobre TLS**. No hay endpoint HTTP: la telemetria
-que llega a la base de SIAPPC entra por el broker y la consume
+que llega a la base de ATHEA entra por el broker y la consume
 `backend/src/services/mqttIngest.ts`.
 
 > Versiones anteriores de este documento describian un sobre `monitor.v1` que se
@@ -150,9 +150,9 @@ Todo sale del entorno o de un `.env`, nunca del codigo:
 | `PUBLISH_INTERVAL` | `1` | segundos entre tandas |
 | `BUFFER_MAX_ROWS` | `86400` | techo de la cola local |
 
-**Dentro de SIAPPC** (en `iot/monitor/`) estos valores no se duplican: se leen
+**Dentro de ATHEA** (en `iot/monitor/`) estos valores no se duplican: se leen
 de `iot/.env` a traves de `iot/src/config.py`, para que broker, credenciales y CA
-esten en un solo sitio. **Fuera de SIAPPC** se leen del entorno o de un `.env`
+esten en un solo sitio. **Fuera de ATHEA** se leen del entorno o de un `.env`
 al lado del monitor. Lo resuelve `iot_env.py`, y los nombres son los mismos en
 los dos casos.
 

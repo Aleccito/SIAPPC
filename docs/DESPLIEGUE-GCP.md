@@ -1,4 +1,4 @@
-# Despliegue de SIAPPC en Google Cloud
+# Despliegue de ATHEA en Google Cloud
 
 Documento basado en lectura directa del repositorio (`docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, `backend/src/env.ts`, `.env.example`, `backend/prisma/schema.prisma`, `backend/db/schema.sql`, `backend/etl/scheduler.ts`, `backend/src/services/mqttIngest.ts`, `infra/mosquitto/`, `backend/src/lib/eventos.ts`, `backend/src/routes/alertsStream.ts`, `.github/workflows/ci.yml`). No se ejecutó ni modificó nada.
 

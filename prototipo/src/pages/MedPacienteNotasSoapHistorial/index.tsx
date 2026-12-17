@@ -5,7 +5,7 @@ import { SoapHistoryView } from './SoapHistoryView';
 export default function MedPacienteNotasSoapHistorial() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Notas SOAP`} title="Notas SOAP" tab="notas">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Notas SOAP`} title="Notas SOAP" tab="notas">
       {view && <SoapHistoryView v={view} />}
     </PatientLayout>
   );

@@ -1,4 +1,4 @@
-# SIAPPC — simulación en código del flujo de politraumatizados
+# ATHEA — simulación en código del flujo de politraumatizados
 
 Modelo de eventos discretos en Python que **replica el Process Flow construido en
 FlexSim** para el flujo del paciente politraumatizado con triaje rojo del

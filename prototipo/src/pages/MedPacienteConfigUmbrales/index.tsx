@@ -16,7 +16,7 @@ const ICONO: Record<string, string> = { hr: imgHeart5, spo2: imgActivity7, resp:
 export default function MedPacienteConfigUmbrales() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Umbrales`} title="Umbrales de Alarma" tab="monitoreo">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Umbrales`} title="Umbrales de Alarma" tab="monitoreo">
       {view && (
         <div className="flex w-full flex-col gap-5">
           <Card className="flex w-full flex-col gap-2">

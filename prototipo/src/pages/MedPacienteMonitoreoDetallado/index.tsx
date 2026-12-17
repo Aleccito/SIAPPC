@@ -45,7 +45,7 @@ function StatTile({ tile, cols }: { tile: Tile; cols: 2 | 3 }) {
 export default function MedPacienteMonitoreoDetallado() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Monitoreo`} title="Monitoreo Detallado" tab="monitoreo">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Monitoreo`} title="Monitoreo Detallado" tab="monitoreo">
       {view && <Monitoreo v={view} />}
     </PatientLayout>
   );

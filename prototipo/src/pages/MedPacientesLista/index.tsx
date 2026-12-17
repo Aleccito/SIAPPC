@@ -186,7 +186,7 @@ export default function MedPacientesLista() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Pacientes"
+      breadcrumb="ATHEA > Pacientes"
       title="Mis Pacientes"
     >
       <div className="flex w-full min-w-0 flex-1 flex-col gap-5 p-4 md:p-8">

@@ -41,7 +41,7 @@ export default function MedPacienteDocumentosClinicos() {
   const { view } = usePatient();
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Documentos`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Documentos`}
       title="Documentos Clínicos Adjuntos"
       tab="documentos"
     >

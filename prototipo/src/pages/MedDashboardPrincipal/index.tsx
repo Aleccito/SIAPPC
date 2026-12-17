@@ -180,7 +180,7 @@ export default function MedDashboardPrincipal() {
   const attention = attentionItems(all);
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Dashboard" title="Dashboard Principal" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente por nombre o HC..." width={320} />}>
+    <AppLayout breadcrumb="ATHEA > Dashboard" title="Dashboard Principal" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente por nombre o HC..." width={320} />}>
       <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-5 p-4 md:p-6 xl:flex-row">
         <div className="flex w-full min-w-0 flex-col gap-5 xl:flex-1">
           {/* En celular los tres indicadores van en una fila compacta (docs/historial/REVISION.md, V16). */}

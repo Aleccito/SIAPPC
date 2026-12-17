@@ -22,7 +22,7 @@ export function DocumentPreview({ open, title, meta, onClose, onDownload }: Docu
       <div className="flex w-full flex-col gap-5 rounded-lg border border-line bg-surface p-3 sm:p-5">
         <div className="flex w-full flex-col gap-5 rounded-md bg-white p-5 shadow-sm sm:p-8">
           <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
-            <p className="font-jakarta text-[14px] font-extrabold leading-[normal] text-primary">SIAPPC · Hospital General</p>
+            <p className="font-jakarta text-[14px] font-extrabold leading-[normal] text-primary">ATHEA · Hospital General</p>
             <p className="font-jakarta text-[11px] font-semibold leading-[normal] text-muted">Vista previa</p>
           </div>
           <dl className="grid grid-cols-1 gap-3 font-jakarta text-[12px] leading-[normal] sm:grid-cols-2">

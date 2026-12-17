@@ -117,14 +117,14 @@ export default function MedBusquedaGlobal() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Búsqueda"
+      breadcrumb="ATHEA > Búsqueda"
       title="Búsqueda Global"
       actions={
         <SearchBox
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar paciente, nota, documento..."
-          aria-label="Buscar en SIAPPC"
+          aria-label="Buscar en ATHEA"
           width={280}
         />
       }
@@ -133,7 +133,7 @@ export default function MedBusquedaGlobal() {
         <div className="flex w-full flex-col gap-1 leading-[normal]">
           <h2 className="font-jakarta text-[22px] font-extrabold text-ink">{query.trim() ? `Resultados de búsqueda para "${query.trim()}"` : 'Todos los resultados'}</h2>
           <p className="font-jakarta text-[14px] font-medium text-muted">
-            {`${found.length} ${found.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} en el sistema SIAPPC`}
+            {`${found.length} ${found.length === 1 ? 'resultado encontrado' : 'resultados encontrados'} en el sistema ATHEA`}
           </p>
         </div>
 

@@ -57,7 +57,7 @@ function splitContact(contact: string | null): { name: string; phone: string } {
 export default function MedPacienteDatosPersonales() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Datos Personales`} title="Datos Personales y Demográficos" tab="historia">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Datos Personales`} title="Datos Personales y Demográficos" tab="historia">
       {view && <Datos v={view} />}
     </PatientLayout>
   );

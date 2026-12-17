@@ -1,6 +1,6 @@
-# SIAPPC — Proyecto futuro
+# ATHEA — Proyecto futuro
 
-Hoja de ruta para seguir mejorando SIAPPC después de la entrega actual. No es trabajo comprometido: es la lista
+Hoja de ruta para seguir mejorando ATHEA después de la entrega actual. No es trabajo comprometido: es la lista
 ordenada de lo que conviene hacer, con el porqué de cada cosa, para retomarla como proyecto aparte.
 
 Escrito en noviembre de 2026.

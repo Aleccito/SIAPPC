@@ -1,5 +1,5 @@
 # =====================================================================
-# SIAPPC - Configuracion base: espejo del Process Flow actual de FlexSim
+# ATHEA - Configuracion base: espejo del Process Flow actual de FlexSim
 # =====================================================================
 #
 # COMO SE LEE ESTE ARCHIVO
@@ -28,7 +28,7 @@
 # paciente en el Santo Tomas. Corra `siappc parametros` para ver el conteo.
 
 meta:
-  nombre: "SIAPPC - modelo espejo del Process Flow actual"
+  nombre: "ATHEA - modelo espejo del Process Flow actual"
   descripcion: >-
     Flujo del paciente politraumatizado con triaje rojo del Hospital Santo Tomas,
     desde la llegada en ambulancia hasta el alta, la muerte o la rehabilitacion.

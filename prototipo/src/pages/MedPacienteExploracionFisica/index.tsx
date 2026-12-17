@@ -84,7 +84,7 @@ export default function MedPacienteExploracionFisica() {
   const signos = useExtra('signosIngreso', view?.cedula, getSignosIngreso);
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Exploración Física`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Exploración Física`}
       title="Exploración Física"
       tab="historia"
     >

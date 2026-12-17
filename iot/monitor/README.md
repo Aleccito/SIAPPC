@@ -7,7 +7,7 @@ Monitor de cabecera hecho con **MAX30102** (SpO2 y pulso), **AD8232** (ECG) y
    ECG con papel milimetrado, pletismografia, respiracion, numeros grandes y
    alarmas.
 2. **Publica** los signos vitales en JSON por **MQTT sobre TLS** al backend de
-   SIAPPC. El contrato esta en [JSON.md](JSON.md).
+   ATHEA. El contrato esta en [JSON.md](JSON.md).
 
 En pantalla **solo aparece lo que estos tres modulos pueden medir**. Cada caja
 del panel numerico lleva escrito de que sensor sale, y lo que es una estimacion
@@ -15,7 +15,7 @@ esta rotulado como tal.
 
 Por defecto el monitor mide **en continuo**, como un monitor de cabecera: los
 sensores no se apagan y cada tanda de signos vitales sale al broker sola. Es lo
-que necesita SIAPPC — el backend abre las alertas a partir de esas lecturas, y
+que necesita ATHEA — el backend abre las alertas a partir de esas lecturas, y
 un paciente desatendido tiene que generarlas sin que nadie toque el equipo.
 
 Existe ademas un modo **a demanda** (`--a-demanda`) para tomas puntuales: los
@@ -341,7 +341,7 @@ Va por **MQTT sobre TLS**, no por HTTP. El contrato completo esta en
   son 250 muestras por segundo. Se dibujan en pantalla y ahi se quedan
 
 Configuracion del broker: copia `.env.example` a `.env` y ajusta. Dentro de
-SIAPPC (en `iot/monitor/`) no hace falta: se lee `iot/.env`.
+ATHEA (en `iot/monitor/`) no hace falta: se lee `iot/.env`.
 
 Para ver que sale la telemetria sin levantar el backend:
 

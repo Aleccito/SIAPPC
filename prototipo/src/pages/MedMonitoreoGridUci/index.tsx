@@ -67,7 +67,7 @@ export default function MedMonitoreoGridUci() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Monitoreo"
+      breadcrumb="ATHEA > Monitoreo"
       title={`Central de Monitoreo - ${unitTitle(unit)}`}
       actions={<MonitorActions unit={unit} units={units} counts={counts} setUnit={setUnit} view="grid" />}
     >

@@ -60,10 +60,10 @@ export default function MedTurnoResumenRecibido() {
     : 'Turno sin pacientes críticos.';
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Turno > Resumen Recibido" title="Entrega de Turno" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente, HC..." width={280} />}>
+    <AppLayout breadcrumb="ATHEA > Turno > Resumen Recibido" title="Entrega de Turno" actions={<SearchBox to="/MedBusquedaGlobal" placeholder="Buscar paciente, HC..." width={280} />}>
       <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-5 p-4 md:p-8">
         <div className="flex w-full flex-col gap-3">
-          <p className="font-jakarta text-[11px] font-medium leading-[normal] text-muted">SIAPPC &gt; Dashboard &gt; Resumen de Turno</p>
+          <p className="font-jakarta text-[11px] font-medium leading-[normal] text-muted">ATHEA &gt; Dashboard &gt; Resumen de Turno</p>
           <div className="flex w-full flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="font-jakarta text-[22px] font-extrabold leading-[normal] text-ink">Resumen de Turno Recibido</h2>

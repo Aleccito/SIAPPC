@@ -17,7 +17,7 @@ export function RoleGuard({ children }: { children: ReactNode }) {
   const allowed = !technical && access.perm.every((p) => can(p, 'ver'));
   if (allowed) return <>{children}</>;
   return (
-    <AppLayout breadcrumb="SIAPPC" title={technical ? 'Cuenta técnica' : 'Sin permiso'}>
+    <AppLayout breadcrumb="ATHEA" title={technical ? 'Cuenta técnica' : 'Sin permiso'}>
       <div className="flex w-full flex-1 p-4 md:p-8">
         <Card padding="lg" className="flex w-full max-w-[640px] flex-col gap-3">
           <h2 className="font-jakarta text-[18px] font-extrabold leading-[normal] text-ink">

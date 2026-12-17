@@ -61,7 +61,7 @@ de root. Es un error tonto que cuesta media hora entender.
 
 ```
 siappc-mariadb  | mariadbd: ready for connections
-siappc-sim      | Escenario: base  (SIAPPC - modelo espejo del Process Flow actual)
+siappc-sim      | Escenario: base  (ATHEA - modelo espejo del Process Flow actual)
 siappc-sim      |   horizonte 129,600 min | calentamiento 21,600 min | replicas 30
 siappc-sim      |   parametros: supuesto=22, modelo_actual=16, encuesta=7, estimado=5
 siappc-sim      |   replica   1/30  pacientes= 346  eventos=  5387   0.12s

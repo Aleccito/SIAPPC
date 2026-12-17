@@ -1,4 +1,4 @@
--- SIAPPC / Monitoreo Hospitalario - MariaDB 11.4
+-- ATHEA / Monitoreo Hospitalario - MariaDB 11.4
 --
 -- ARCHIVO GENERADO. NO EDITAR A MANO.
 --   fuente:  prisma/schema.prisma  (+ db/extra.sql)

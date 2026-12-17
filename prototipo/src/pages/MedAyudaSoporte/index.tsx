@@ -70,7 +70,7 @@ export default function MedAyudaSoporte() {
 
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Ayuda y Soporte" title="Centro de Soporte">
+    <AppLayout breadcrumb="ATHEA > Ayuda y Soporte" title="Centro de Soporte">
       <div className="flex w-full min-w-0 flex-1 flex-col items-start gap-7 p-4 md:p-8">
         <div className="flex w-full flex-col gap-1.5 leading-[normal]">
           <h2 className="font-jakarta text-[24px] font-extrabold text-ink">Ayuda y Soporte</h2>

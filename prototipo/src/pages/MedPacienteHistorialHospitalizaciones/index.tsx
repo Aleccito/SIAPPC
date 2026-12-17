@@ -21,7 +21,7 @@ export default function MedPacienteHistorialHospitalizaciones() {
   const { view } = usePatient();
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Hospitalizaciones`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Hospitalizaciones`}
       title="Historial de Hospitalizaciones e Intervenciones"
       tab="historia"
     >

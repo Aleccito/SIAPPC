@@ -132,7 +132,7 @@ export default function MedPacienteIndicacionesMedicas() {
   const canAdd = can('historia_clinica', 'crear');
   return (
     <PatientLayout
-      breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Indicaciones Médicas`}
+      breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Indicaciones Médicas`}
       title="Indicaciones Médicas"
       tab="historia"
       actions={

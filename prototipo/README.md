@@ -1,6 +1,6 @@
-# SIAPPC · Prototipo (segunda app)
+# ATHEA · Prototipo (segunda app)
 
-La interfaz nueva de SIAPPC, en React + Tailwind, hecha desde el diseño de Figma: el módulo del médico y las
+La interfaz nueva de ATHEA, en React + Tailwind, hecha desde el diseño de Figma: el módulo del médico y las
 pantallas de acceso. Es una **segunda app**, aparte de `frontend/` y sin código compartido, sobre el mismo backend y la
 misma base. La meta es que reemplace a `frontend/` ([hoja de ruta](../docs/PROYECTO-FUTURO.md)).
 

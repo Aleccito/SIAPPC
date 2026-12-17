@@ -11,10 +11,10 @@ export const AUTH_LANGS: Array<{ id: AuthLang; label: string; name: string }> = 
 ];
 
 const es = {
-  tagline: 'Sistema Inteligente de Atención a Pacientes en estado Crítico',
+  tagline: 'Inteligencia clínica para tu hospital',
   langGroup: 'Idioma',
   status: ['Sistema estable', 'Conexión segura (SSL)', 'Servidor en línea', 'Latencia: 12ms'],
-  copyright: '© 2026 SIAPPC · Sistema Inteligente de Atención a Pacientes en Estado Crítico. Todos los derechos reservados.',
+  copyright: '© 2026 ATHEA · Inteligencia clínica para tu hospital. Todos los derechos reservados.',
   compliance: ['HIPAA Compliant', 'HL7 FHIR Interoperable'],
   back: 'Volver al inicio de sesión',
   emailLabel: 'Correo institucional',
@@ -53,10 +53,10 @@ const es = {
 export type AuthText = typeof es;
 
 const en: AuthText = {
-  tagline: 'Intelligent Care System for Critically Ill Patients',
+  tagline: 'Clinical intelligence for your hospital',
   langGroup: 'Language',
   status: ['System stable', 'Secure connection (SSL)', 'Server online', 'Latency: 12ms'],
-  copyright: '© 2026 SIAPPC · Intelligent Care System for Critically Ill Patients. All rights reserved.',
+  copyright: '© 2026 ATHEA · Clinical intelligence for your hospital. All rights reserved.',
   compliance: ['HIPAA Compliant', 'HL7 FHIR Interoperable'],
   back: 'Back to sign in',
   emailLabel: 'Institutional email',
@@ -93,10 +93,10 @@ const en: AuthText = {
 };
 
 const de: AuthText = {
-  tagline: 'Intelligentes System zur Versorgung kritisch kranker Patienten',
+  tagline: 'Klinische Intelligenz für Ihr Krankenhaus',
   langGroup: 'Sprache',
   status: ['System stabil', 'Sichere Verbindung (SSL)', 'Server online', 'Latenz: 12 ms'],
-  copyright: '© 2026 SIAPPC · Intelligentes System zur Versorgung kritisch kranker Patienten. Alle Rechte vorbehalten.',
+  copyright: '© 2026 ATHEA · Klinische Intelligenz für Ihr Krankenhaus. Alle Rechte vorbehalten.',
   compliance: ['HIPAA-konform', 'HL7 FHIR interoperabel'],
   back: 'Zurück zur Anmeldung',
   emailLabel: 'Institutionelle E-Mail',

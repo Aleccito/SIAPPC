@@ -24,7 +24,7 @@ const SectionTitle = ({ children }: { children: string }) => (
 export default function MedPacienteDiagnosticosActivos() {
   const { view } = usePatient();
   return (
-    <PatientLayout breadcrumb={`SIAPPC > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Diagnósticos`} title="Diagnósticos y Problemas Activos" tab="historia">
+    <PatientLayout breadcrumb={`ATHEA > Pacientes > ${view?.name ?? '…'} > Historia Clínica > Diagnósticos`} title="Diagnósticos y Problemas Activos" tab="historia">
       {view && <Diagnosticos v={view} />}
     </PatientLayout>
   );

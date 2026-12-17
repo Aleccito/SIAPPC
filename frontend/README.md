@@ -1,6 +1,6 @@
 # Frontend
 
-Tablero web de SIAPPC: administración de usuarios y roles, auditoría, pacientes
+Tablero web de ATHEA: administración de usuarios y roles, auditoría, pacientes
 y monitoreo de sensores.
 
 ## Cómo se corre

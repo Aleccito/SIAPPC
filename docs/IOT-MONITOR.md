@@ -1,6 +1,6 @@
 # Monitor de la Raspberry Pi
 
-Qué es `iot/monitor/`, cómo encaja con el resto de SIAPPC y qué decisiones hay
+Qué es `iot/monitor/`, cómo encaja con el resto de ATHEA y qué decisiones hay
 detrás. Para instalarlo y operarlo, el manual es
 [`iot/monitor/README.md`](../iot/monitor/README.md); esto explica el porqué.
 
@@ -117,7 +117,7 @@ backend no evalúa alertas sobre `ecg`.
   vitales del paciente.
 - **`net/buffer.py`** — cola SQLite propia. Antes cargaba la de `iot/src/` por
   ruta, que se rompía al mover carpetas.
-- **`iot_env.py` bimodal** — funciona dentro de SIAPPC (toma la configuración
+- **`iot_env.py` bimodal** — funciona dentro de ATHEA (toma la configuración
   compartida de `iot/src/config.py`) y también con el repo del monitor suelto
   (lee `MQTT_HOST`, `MQTT_PORT`, `MQTT_USER`, `MQTT_CA_FILE` del entorno). Antes
   moría al arrancar fuera del repo.
@@ -169,9 +169,9 @@ se siguió fue adaptar el IoT a la infraestructura, no al revés.
 | Qué estaba mal | Por qué importaba |
 |---|---|
 | `monitor.service` con `MONITOR_BACKEND_URL` a un `http://…:8000` | Ese endpoint HTTP no existe y la variable no se lee: se ignoraba en silencio |
-| `monitor.service` y `.desktop` apuntando a `/home/pi/monitor_vital` | El layout dentro de SIAPPC es `/home/pi/siappc/iot/monitor` |
+| `monitor.service` y `.desktop` apuntando a `/home/pi/monitor_vital` | El layout dentro de ATHEA es `/home/pi/siappc/iot/monitor` |
 | `config.save()` dejó de quitar `buffer_path` | Un `config.json` generado en Windows se llevaba una ruta `C:\…` a la Pi |
-| README y `diagnostico.py` con rutas del repo suelto | Mandaban a carpetas que dentro de SIAPPC no existen |
+| README y `diagnostico.py` con rutas del repo suelto | Mandaban a carpetas que dentro de ATHEA no existen |
 
 ---
 

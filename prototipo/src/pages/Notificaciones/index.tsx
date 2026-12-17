@@ -42,7 +42,7 @@ export default function Notificaciones() {
 
   return (
     <AppLayout
-      breadcrumb="SIAPPC > Notificaciones"
+      breadcrumb="ATHEA > Notificaciones"
       title="Bandeja de Notificaciones"
       notifications={feed.unread}
       actions={

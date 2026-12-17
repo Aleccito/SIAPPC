@@ -30,7 +30,7 @@ export default function MedDispositivoDetalle() {
   const device: DeviceLive | undefined = devices.find((d) => d.bed === cama) ?? (isPending ? undefined : (devices[0] ?? deviceByBed(cama)));
   if (!device) {
     return (
-      <AppLayout breadcrumb={`SIAPPC > Dispositivos > ${cama ?? '…'}`} title="Monitor" back="/MedDispositivosMonitores">
+      <AppLayout breadcrumb={`ATHEA > Dispositivos > ${cama ?? '…'}`} title="Monitor" back="/MedDispositivosMonitores">
         <PageBody>
           <Card className="w-full font-jakarta text-[13px] text-muted">Cargando monitor…</Card>
         </PageBody>
@@ -52,7 +52,7 @@ function Detalle({ device }: { device: DeviceLive }) {
 
   return (
     <AppLayout
-      breadcrumb={`SIAPPC > Dispositivos > ${device.bed}`}
+      breadcrumb={`ATHEA > Dispositivos > ${device.bed}`}
       title={`Monitor ${device.model}`}
       back="/MedDispositivosMonitores"
     >

@@ -291,8 +291,9 @@ const es = {
   // explicación se lee como una avería del sistema.
   'action.noBackend': 'Todavía no disponible: falta el servicio en el servidor',
 
-  'brand.name': 'SIAPPC',
-  'brand.tagline': 'Sistema Inteligente para la Atención de Pacientes Politraumatizados Críticos',
+  'brand.name': 'ATHEA',
+  'brand.tagline': 'Inteligencia clínica para tu hospital',
+  'brand.meaning': 'Atención, Tecnología, Historia clínica, Enfermería y Análisis',
 
   'login.eyebrow': 'Central de monitoreo',
   'login.headline1': 'Cada signo vital,',
@@ -436,7 +437,7 @@ const es = {
   'dash.audit.error': 'No se pudo cargar la bitácora',
   'dash.audit.system': 'Sistema',
 
-  'dash.integrations.api': 'API SIAPPC',
+  'dash.integrations.api': 'API ATHEA',
   'dash.integrations.up': 'Responde correctamente',
   'dash.integrations.down': 'No responde',
   'dash.integrations.ok': 'En línea',
@@ -493,7 +494,7 @@ const es = {
   'users.new.name': 'Nombre completo',
   'users.new.namePlaceholder': 'Ej. Dr. Alejandro Gómez',
   'users.new.email': 'Correo institucional',
-  'users.new.emailPlaceholder': 'usuario@siappc.gob.mx',
+  'users.new.emailPlaceholder': 'usuario@hospital.org',
   'users.new.phone': 'Teléfono',
   'users.new.phoneOptional': '(Opcional)',
   'users.new.phonePlaceholder': 'Ej. 555-123-4567',
@@ -912,7 +913,7 @@ const es = {
   'busqueda.placeholder': 'Buscar paciente, nota o documento…',
   'busqueda.prompt': 'Escriba al menos dos caracteres para buscar.',
   'busqueda.results': 'Resultados de búsqueda para "{q}"',
-  'busqueda.count': '{count} resultados encontrados en el sistema SIAPPC',
+  'busqueda.count': '{count} resultados encontrados en el sistema ATHEA',
   'busqueda.empty': 'No se encontró nada con ese término.',
   'busqueda.tab.all': 'Todos',
   'busqueda.tab.patients': 'Pacientes',

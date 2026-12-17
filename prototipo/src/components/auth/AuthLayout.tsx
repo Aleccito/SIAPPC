@@ -31,9 +31,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       <header className="relative flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-line px-4 sm:px-16">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary text-[16px] font-black text-white">S</span>
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary text-[16px] font-black text-white">A</span>
           <div className="flex min-w-0 flex-col gap-0.5 whitespace-nowrap">
-            <p className="text-[18px] font-extrabold text-ink">SIAPPC</p>
+            <p className="text-[18px] font-extrabold text-ink">ATHEA</p>
             <p className="hidden text-[11px] font-semibold uppercase text-muted sm:block">{t.tagline}</p>
           </div>
         </div>

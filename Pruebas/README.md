@@ -1,6 +1,6 @@
 # Pruebas
 
-Todo lo que prueba SIAPPC vive aquí. Tres cosas distintas, con propósitos
+Todo lo que prueba ATHEA vive aquí. Tres cosas distintas, con propósitos
 distintos:
 
 | Carpeta | Qué es | Responde a |

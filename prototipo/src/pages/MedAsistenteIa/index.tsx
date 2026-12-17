@@ -18,7 +18,7 @@ export default function MedAsistenteIa() {
   const setCedula = (c: string) => setParams(c ? { [PATIENT_PARAM]: c } : {}, { replace: true });
 
   return (
-    <AppLayout breadcrumb="SIAPPC > Asistente IA" title="Asistente IA">
+    <AppLayout breadcrumb="ATHEA > Asistente IA" title="Asistente IA">
       <div className="flex w-full min-w-0 flex-1 flex-col gap-5 p-4 md:p-8">
         <div className="flex flex-col gap-1">
           <h2 className="flex items-center gap-2 font-jakarta text-[22px] font-extrabold leading-[normal] text-ink">
